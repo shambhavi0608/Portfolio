@@ -568,6 +568,25 @@ export const PORTFOLIO = {
       typeLabel: "College group project",
       category: "Full-Stack Web",
       accentColor: "#78B7E8",
+      previewImage: "/images/projects/wanderlust-listings.jpg",
+      previewAlt: "WanderLust listings page showing property cards, category filters, and search bar",
+      screenshots: [
+        {
+          src: "/images/projects/wanderlust-listings.jpg",
+          label: "Listings",
+          caption: "Main listings grid with category filter bar, search input (location, title, price), tax toggle, and property cards.",
+        },
+        {
+          src: "/images/projects/wanderlust-filter.jpg",
+          label: "Category Filter",
+          caption: "Filtered view (/listings/filter/Rooms) showing matching results with confirmation flash alert.",
+        },
+        {
+          src: "/images/projects/wanderlust-detail.jpg",
+          label: "Listing Detail",
+          caption: "Property detail page featuring full-width photo, host label, description, nightly cost, and category.",
+        },
+      ],
       summary:
         "Live MVC full-stack property listing platform with 20+ category filters, multi-field search, Passport.js session auth, owner authorization, Cloudinary media, Mapbox maps, and reviews.",
       problemStatement:
@@ -607,6 +626,15 @@ export const PORTFOLIO = {
       typeLabel: "University team project",
       category: "Java Desktop & SQL",
       accentColor: "#C98BAF",
+      previewImage: "/images/projects/careflow-add-patient.jpg",
+      previewAlt: "CareFlow Java Swing hospital operations dashboard showing New Patient Form and confirmation dialog",
+      screenshots: [
+        {
+          src: "/images/projects/careflow-add-patient.jpg",
+          label: "Add Patient Form",
+          caption: "Java Swing New Patient registration form with navigation controls (Room, Patient Info, Ambulance, Department, Discharge, Search Room) and MySQL confirmation dialog.",
+        },
+      ],
       summary:
         "Desktop hospital operations system built with Java Swing, MySQL, and JDBC covering admissions, room allocation, staff management, role-based access, and occupancy analytics.",
       problemStatement:

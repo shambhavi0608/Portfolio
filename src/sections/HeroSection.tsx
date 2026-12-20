@@ -10,18 +10,21 @@ import { PORTFOLIO } from "@/data/portfolio";
 import { useDeviceCapabilities } from "@/hooks/useDeviceCapabilities";
 import { CanvasErrorBoundary } from "@/components/CanvasErrorBoundary";
 
-const HeroGlassCube = dynamic(() => import("@/three/HeroGlassCube"), {
-  ssr: false,
-  loading: () => <HeroCubeFallback />,
-});
+const HeroDeveloperStudio = dynamic(
+  () => import("@/three/HeroDeveloperStudio"),
+  {
+    ssr: false,
+    loading: () => <HeroStudioFallback />,
+  }
+);
 
-function HeroCubeFallback() {
+function HeroStudioFallback() {
   return (
     <div
       aria-hidden="true"
       className="relative flex h-full w-full items-center justify-center overflow-hidden"
     >
-      <div className="h-64 w-64 sm:h-80 sm:w-80 rotate-12 rounded-[2.5rem] border border-white/25 bg-gradient-to-br from-[#B9A4E8]/35 via-[#78B7E8]/20 to-[#C98BAF]/30 backdrop-blur-2xl shadow-[0_0_90px_rgba(185,164,232,0.45)] md:translate-x-[36%]" />
+      <div className="h-56 w-72 sm:h-64 sm:w-80 rounded-[2rem] border border-white/20 bg-gradient-to-br from-[#2b2136]/60 via-[#3a2b4a]/45 to-[#c98baf]/25 backdrop-blur-xl shadow-[0_24px_80px_-20px_rgba(201,139,175,0.35)] md:translate-x-[34%]" />
     </div>
   );
 }
@@ -84,11 +87,11 @@ export function HeroSection() {
         className="pointer-events-none absolute top-0 left-1/2 z-[1] h-[42vh] w-[180px] -translate-x-1/2 rounded-full bg-gradient-to-b from-white/25 via-[#B9A4E8]/18 to-transparent blur-[48px]"
       />
 
-      {/* Full-screen interactive iridescent glass cube */}
+      {/* Miniature animated 3D female developer studio */}
       <div className="absolute inset-0 z-[2]">
         {shouldRender3D ? (
-          <CanvasErrorBoundary fallback={<HeroCubeFallback />}>
-            <HeroGlassCube
+          <CanvasErrorBoundary fallback={<HeroStudioFallback />}>
+            <HeroDeveloperStudio
               isMobile={isMobile}
               isLowPower={isLowPower}
               prefersReducedMotion={prefersReducedMotion}
@@ -96,7 +99,7 @@ export function HeroSection() {
             />
           </CanvasErrorBoundary>
         ) : (
-          <HeroCubeFallback />
+          <HeroStudioFallback />
         )}
       </div>
 

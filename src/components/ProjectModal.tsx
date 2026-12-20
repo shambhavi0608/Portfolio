@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Calendar,
@@ -32,6 +31,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
   const isLight = theme === "light";
   const [mounted, setMounted] = useState(false);
   const [activeShot, setActiveShot] = useState(0);
+  const [imgError, setImgError] = useState(false);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const scrollBodyRef = useRef<HTMLDivElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -41,13 +41,19 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
     setMounted(true);
   }, []);
 
-  // Reset screenshot slide & inner scroll position whenever a new project opens
+  // Reset screenshot slide, error state & inner scroll position whenever a new project opens
   useEffect(() => {
     setActiveShot(0);
+    setImgError(false);
     if (scrollBodyRef.current) {
       scrollBodyRef.current.scrollTop = 0;
     }
   }, [project?.id]);
+
+  // Reset image error state when switching slides
+  useEffect(() => {
+    setImgError(false);
+  }, [activeShot]);
 
   // Lock background scroll (including Lenis!) and restore exact position on close
   useEffect(() => {
@@ -241,26 +247,41 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                 </span>
               </div>
 
-              {/* Dashboard Screenshot Gallery (for Analytics projects) */}
+              {/* Screenshot Gallery (preserves aspect ratio with object-contain & graceful fallback) */}
               {currentShot && (
                 <div className="mt-5">
                   <div
                     className={`relative overflow-hidden rounded-2xl border ${
                       isLight
-                        ? "border-[#263650]/12 bg-white"
-                        : "border-white/12 bg-white"
+                        ? "border-[#263650]/12 bg-[#f8f4fa]"
+                        : "border-white/12 bg-[#161120]"
                     }`}
                   >
-                    <div className="relative aspect-[1124/627] w-full">
-                      <Image
-                        src={currentShot.src}
-                        alt={currentShot.caption}
-                        fill
-                        sizes="(max-width: 768px) 92vw, 720px"
-                        quality={92}
-                        className="object-contain bg-white"
-                      />
-                    </div>
+                    {imgError ? (
+                      <div
+                        className={`flex min-h-[160px] flex-col items-center justify-center gap-2 px-4 py-8 text-center ${
+                          isLight ? "text-[#4b5d7a]" : "text-[#c8bdd4]"
+                        }`}
+                      >
+                        <Info className="h-5 w-5 text-[#C98BAF]" />
+                        <p className="text-xs font-medium">
+                          Preview unavailable for this slide.
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-center p-2 sm:p-3">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          key={currentShot.src}
+                          src={currentShot.src}
+                          alt={currentShot.caption}
+                          loading="eager"
+                          decoding="async"
+                          onError={() => setImgError(true)}
+                          className="block h-auto max-h-[380px] w-full rounded-xl object-contain"
+                        />
+                      </div>
+                    )}
                   </div>
 
                   <div className="mt-2.5 flex items-center justify-between gap-3">
