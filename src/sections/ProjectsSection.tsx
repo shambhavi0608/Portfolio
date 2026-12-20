@@ -53,12 +53,12 @@ export function ProjectsSection() {
             </h2>
           </div>
           <p className="max-w-sm text-sm sm:text-base text-[#9fa8c2]">
-            Four builds across data analytics, full-stack web engineering, Java desktop systems, and encrypted networking. Hover to straighten; click to explore.
+            Three builds across data analytics, full-stack web engineering, and Java desktop systems. Hover to straighten; click to explore.
           </p>
         </motion.div>
 
-        {/* Symmetric 2x2 grid of tilted 3D-perspective project cards */}
-        <div className="perspective-1400 grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-7">
+        {/* Balanced 3-column triptych of tilted 3D-perspective project cards */}
+        <div className="perspective-1400 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
           {PORTFOLIO.projects.map((project, idx) => {
             return (
               <motion.div
@@ -89,7 +89,11 @@ export function ProjectsSection() {
                       }
                     : undefined
                 }
-                className="relative transition-[z-index] hover:z-30"
+                className={`relative transition-[z-index] hover:z-30 ${
+                  idx === 2
+                    ? "md:col-span-2 md:mx-auto md:w-full md:max-w-[calc(50%-0.75rem)] lg:col-span-1 lg:mx-0 lg:max-w-none"
+                    : ""
+                }`}
               >
                 <TiltCard
                   accentColor={project.accentColor}

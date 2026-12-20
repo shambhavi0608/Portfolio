@@ -197,9 +197,9 @@ export const PORTFOLIO = {
       {
         id: "projects",
         monoLabel: "projects",
-        value: "04",
+        value: "03",
         title: "Featured Builds",
-        sublabel: "full-stack, data & systems",
+        sublabel: "data, full-stack & Java desktop",
         crystal: "torus",
         tint: "#C98BAF",
       },
@@ -441,7 +441,7 @@ export const PORTFOLIO = {
       ],
       githubUrl: "https://github.com/shambhavi0608/Wanderlust",
       liveTodo: "Render deployment link pending rate-limit check",
-      defaultTilt: 1.3,
+      defaultTilt: 0,
     },
     {
       id: "careflow",
@@ -469,46 +469,7 @@ export const PORTFOLIO = {
       scopeNote:
         "Repository includes ER diagram, SQL screenshots, and setup instructions; please confirm whether newer CareFlow dashboard modules are pushed to this repo or a separate branch/repo.",
       liveTodo: "Desktop app — screenshots available in GitHub repo",
-      defaultTilt: 1.2,
-    },
-    {
-      id: "upi-mesh",
-      index: "04",
-      title: "UPI Offline Mesh Network",
-      subtitle: "Offline-First Encrypted Payment System (Demo)",
-      period: "May 2024 - Present",
-      typeLabel: "Personal",
-      category: "Systems & Security",
-      accentColor: "#B9A4E8",
-      summary:
-        "Spring Boot backend and software mesh simulator demonstrating encrypted offline UPI-style payments hopped across untrusted devices with idempotent server settlement.",
-      problemStatement:
-        "Explores how payment instructions can traverse untrusted offline intermediaries without leaking contents, getting tampered with, or double-settling when multiple bridge nodes upload the same packet simultaneously.",
-      architecture:
-        "Spring Boot 3.3 backend with hybrid RSA-2048 + AES-256-GCM encryption, TTL-bounded gossip simulator, atomic compare-and-set deduplication on ciphertext hash, nonce/timestamp replay rejection, H2/JPA ledger, and WebSocket reconciliation dashboard.",
-      testingNote:
-        "Includes IdempotencyConcurrencyTest (JUnit 5), firing three concurrent threads delivering the same encrypted packet and asserting exact-once settlement.",
-      scopeNote:
-        "This repository is the server-side settlement engine plus a software simulator of Bluetooth-style mesh hops — no physical Bluetooth LE hardware is claimed.",
-      highlights: [
-        "Hybrid RSA-2048 + AES-256-GCM encryption keeps payment instructions unreadable and tamper-evident across intermediary hops.",
-        "Idempotent settlement via atomic compare-and-set on the ciphertext hash ensures duplicate uploads from multiple bridge nodes settle exactly once.",
-        "Nonce and timestamp validation rejects tampered or replayed packets before they reach the ledger.",
-        "Includes an interactive local demo dashboard to inject payments, step gossip rounds, upload via bridge nodes, and inspect settlement state.",
-      ],
-      stack: [
-        "Java 17",
-        "Spring Boot 3.3",
-        "RSA-2048",
-        "AES-256-GCM",
-        "H2",
-        "JPA",
-        "WebSockets",
-        "JUnit 5",
-      ],
-      githubUrl: "https://github.com/shambhavi0608/OfflineUPIMesh",
-      liveTodo: "Run locally with mvnw spring-boot:run",
-      defaultTilt: -1.1,
+      defaultTilt: 1.4,
     },
   ] as ProjectItem[],
 
