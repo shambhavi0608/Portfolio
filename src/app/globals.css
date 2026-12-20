@@ -82,135 +82,70 @@ html[data-theme="light"] ::-webkit-scrollbar-track {
 }
 
 /* =========================================================================
-   Custom Editorial Pointer / Cursor (fine-pointer mouse only)
-   - Automatically adapts to dark (midnight plum) & light (pearl blush) themes
-   - Native cursor preserved on touch devices, reduced-motion, and text inputs
+   Custom Static Editorial SVG Arrow Cursor
+   - Zero JS, zero trailing circle/dot, zero animation loop, OS-level 0ms lag
+   - Theme-aware: dusty pink + lilac (dark) / blush pink + lavender (light)
+   - Scoped to fine-pointer desktop + prefers-reduced-motion: no-preference
+   - Native I-beam preserved for text inputs & native fallbacks guaranteed
    ========================================================================= */
-:root {
-  --cursor-dot-bg: #fff8fa;
-  --cursor-dot-ring: rgba(201, 139, 175, 0.7);
-  --cursor-dot-shadow: 0 0 10px rgba(201, 139, 175, 0.55), 0 0 2px rgba(255, 248, 250, 0.8);
-  --cursor-ring-border: rgba(233, 221, 251, 0.56);
-  --cursor-ring-bg: rgba(201, 139, 175, 0.04);
-  --cursor-ring-shadow: 0 0 18px rgba(185, 164, 232, 0.18);
-  --cursor-hover-border: rgba(201, 139, 175, 0.92);
-  --cursor-hover-bg: rgba(201, 139, 175, 0.14);
-  --cursor-hover-shadow: 0 0 22px rgba(201, 139, 175, 0.28);
-  --cursor-card-border: rgba(233, 221, 251, 0.78);
-  --cursor-card-bg: rgba(185, 164, 232, 0.12);
-  --cursor-card-shadow: 0 0 26px rgba(185, 164, 232, 0.22);
-}
+@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html[data-theme="dark"],
+  html[data-theme="dark"] body {
+    cursor: url("/cursors/arrow-dark.svg") 3 2, auto;
+  }
 
-html[data-theme="light"] {
-  --cursor-dot-bg: #292033;
-  --cursor-dot-ring: rgba(255, 248, 250, 0.92);
-  --cursor-dot-shadow: 0 1px 4px rgba(41, 32, 51, 0.22), 0 0 0 1px rgba(181, 101, 142, 0.25);
-  --cursor-ring-border: rgba(181, 101, 142, 0.52);
-  --cursor-ring-bg: rgba(246, 220, 231, 0.18);
-  --cursor-ring-shadow: 0 4px 16px rgba(123, 102, 184, 0.2);
-  --cursor-hover-border: rgba(166, 77, 121, 0.88);
-  --cursor-hover-bg: rgba(246, 220, 231, 0.36);
-  --cursor-hover-shadow: 0 6px 20px rgba(181, 101, 142, 0.26);
-  --cursor-card-border: rgba(123, 102, 184, 0.65);
-  --cursor-card-bg: rgba(233, 221, 251, 0.32);
-  --cursor-card-shadow: 0 8px 24px rgba(123, 102, 184, 0.22);
-}
+  html[data-theme="dark"] a[href],
+  html[data-theme="dark"] button:not(:disabled),
+  html[data-theme="dark"] [role="button"],
+  html[data-theme="dark"] .cursor-pointer,
+  html[data-theme="dark"] summary,
+  html[data-theme="dark"] select,
+  html[data-theme="dark"] label[for],
+  html[data-theme="dark"] input[type="button"],
+  html[data-theme="dark"] input[type="submit"],
+  html[data-theme="dark"] input[type="reset"],
+  html[data-theme="dark"] input[type="checkbox"],
+  html[data-theme="dark"] input[type="radio"] {
+    cursor: url("/cursors/arrow-dark-pointer.svg") 3 2, pointer;
+  }
 
-html.has-custom-cursor,
-html.has-custom-cursor body,
-html.has-custom-cursor a,
-html.has-custom-cursor button,
-html.has-custom-cursor [role="button"],
-html.has-custom-cursor .cursor-pointer,
-html.has-custom-cursor [data-cursor="card"],
-html.has-custom-cursor [data-cursor="hover"] {
-  cursor: none !important;
-}
+  html[data-theme="light"],
+  html[data-theme="light"] body {
+    cursor: url("/cursors/arrow-light.svg") 3 2, auto;
+  }
 
-/* Always restore native I-beam & pointer where text editing or selection clarity matters */
-html.has-custom-cursor input,
-html.has-custom-cursor textarea,
-html.has-custom-cursor select,
-html.has-custom-cursor [contenteditable="true"],
-html.has-custom-cursor [contenteditable=""] {
-  cursor: text !important;
-}
+  html[data-theme="light"] a[href],
+  html[data-theme="light"] button:not(:disabled),
+  html[data-theme="light"] [role="button"],
+  html[data-theme="light"] .cursor-pointer,
+  html[data-theme="light"] summary,
+  html[data-theme="light"] select,
+  html[data-theme="light"] label[for],
+  html[data-theme="light"] input[type="button"],
+  html[data-theme="light"] input[type="submit"],
+  html[data-theme="light"] input[type="reset"],
+  html[data-theme="light"] input[type="checkbox"],
+  html[data-theme="light"] input[type="radio"] {
+    cursor: url("/cursors/arrow-light-pointer.svg") 3 2, pointer;
+  }
 
-html.has-custom-cursor select {
-  cursor: pointer !important;
-}
+  /* Preserve native text I-beam & disabled indicators everywhere */
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="search"],
+  input[type="url"],
+  input[type="tel"],
+  input[type="number"],
+  textarea,
+  [contenteditable="true"],
+  [contenteditable=""] {
+    cursor: text !important;
+  }
 
-.custom-cursor-layer {
-  pointer-events: none;
-  position: fixed;
-  inset: 0;
-  z-index: 120;
-  opacity: 0;
-  transition: opacity 0.22s ease;
-}
-
-.custom-cursor-layer[data-visible="true"] {
-  opacity: 1;
-}
-
-.custom-cursor-dot {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 6px;
-  height: 6px;
-  border-radius: 9999px;
-  background-color: var(--cursor-dot-bg);
-  box-shadow: var(--cursor-dot-shadow);
-  outline: 1px solid var(--cursor-dot-ring);
-  will-change: transform, opacity;
-  transition:
-    opacity 0.18s ease,
-    background-color 0.24s ease,
-    box-shadow 0.24s ease,
-    outline-color 0.24s ease;
-}
-
-.custom-cursor-ring {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 30px;
-  height: 30px;
-  border-radius: 9999px;
-  border: 1.25px solid var(--cursor-ring-border);
-  background-color: var(--cursor-ring-bg);
-  box-shadow: var(--cursor-ring-shadow);
-  will-change: transform, opacity;
-  transition:
-    opacity 0.2s ease,
-    border-color 0.22s ease,
-    background-color 0.22s ease,
-    box-shadow 0.22s ease,
-    border-width 0.18s ease;
-}
-
-.custom-cursor-layer[data-mode="interactive"] .custom-cursor-ring {
-  border-color: var(--cursor-hover-border);
-  background-color: var(--cursor-hover-bg);
-  box-shadow: var(--cursor-hover-shadow);
-}
-
-.custom-cursor-layer[data-mode="card"] .custom-cursor-ring {
-  border-color: var(--cursor-card-border);
-  background-color: var(--cursor-card-bg);
-  box-shadow: var(--cursor-card-shadow);
-  border-width: 1px;
-}
-
-.custom-cursor-layer[data-mode="text"] .custom-cursor-ring,
-.custom-cursor-layer[data-mode="text"] .custom-cursor-dot {
-  opacity: 0;
-}
-
-@media (prefers-reduced-motion: reduce), (pointer: coarse) {
-  .custom-cursor-layer {
-    display: none !important;
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed !important;
   }
 }
 

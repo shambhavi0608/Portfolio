@@ -1,5 +1,4 @@
 import { MotionConfig } from "framer-motion";
-import { CustomCursor } from "@/components/CustomCursor";
 import { Navbar } from "@/components/Navbar";
 import { ScrollProgress } from "@/components/ScrollProgress";
 import { SmoothScroll } from "@/components/SmoothScroll";
@@ -32,7 +31,6 @@ export default function HomePage() {
           <div aria-hidden="true" className="grain-overlay" />
 
           <ScrollProgress />
-          <CustomCursor />
           <Navbar />
 
           {/* Single shared WebGL Canvas rendering every drei <View> crystal card */}

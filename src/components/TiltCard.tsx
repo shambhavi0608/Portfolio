@@ -73,7 +73,6 @@ export function TiltCard({
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       onClick={onClick}
-      data-cursor={onClick ? "card" : undefined}
       style={{ transformStyle: "preserve-3d" }}
       className={`relative overflow-hidden ${className}`}
     >
