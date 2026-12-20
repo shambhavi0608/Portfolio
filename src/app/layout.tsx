@@ -55,7 +55,7 @@ export const metadata: Metadata = {
     "Data Analytics",
     "AI/ML",
     "Java",
-    "Spring Boot",
+    "REST APIs",
     "Next.js",
     "Power BI",
     "Portfolio",

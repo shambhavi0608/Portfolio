@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -8,8 +8,15 @@ import { useDeviceCapabilities } from "@/hooks/useDeviceCapabilities";
 
 gsap.registerPlugin(ScrollTrigger);
 
+const LenisContext = createContext<Lenis | null>(null);
+
+export function useLenis() {
+  return useContext(LenisContext);
+}
+
 export function SmoothScroll({ children }: { children: React.ReactNode }) {
   const { mounted, prefersReducedMotion } = useDeviceCapabilities();
+  const [lenisInstance, setLenisInstance] = useState<Lenis | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
@@ -20,8 +27,11 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
       touchMultiplier: 1.5,
+      // Respect nested scrollable containers marked with data-lenis-prevent
+      prevent: (node) => node.hasAttribute("data-lenis-prevent"),
     });
     lenisRef.current = lenis;
+    setLenisInstance(lenis);
 
     // Keep GSAP ScrollTrigger perfectly synchronized with Lenis virtual scroll
     lenis.on("scroll", ScrollTrigger.update);
@@ -52,8 +62,13 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
       cancelAnimationFrame(rafId);
       lenis.destroy();
       lenisRef.current = null;
+      setLenisInstance(null);
     };
   }, [mounted, prefersReducedMotion]);
 
-  return <>{children}</>;
+  return (
+    <LenisContext.Provider value={lenisInstance}>
+      {children}
+    </LenisContext.Provider>
+  );
 }

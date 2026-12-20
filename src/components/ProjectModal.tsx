@@ -2,10 +2,21 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
-import { Calendar, ExternalLink, Github, Info, Users, X } from "lucide-react";
+import {
+  Calendar,
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+  Github,
+  Info,
+  Users,
+  X,
+} from "lucide-react";
 import type { ProjectItem } from "@/data/portfolio";
 import { useTheme } from "@/components/ThemeProvider";
+import { useLenis } from "@/components/SmoothScroll";
 
 interface ProjectModalProps {
   project: ProjectItem | null;
@@ -17,9 +28,12 @@ const FOCUSABLE_SELECTOR =
 
 export function ProjectModal({ project, onClose }: ProjectModalProps) {
   const { theme } = useTheme();
+  const lenis = useLenis();
   const isLight = theme === "light";
   const [mounted, setMounted] = useState(false);
+  const [activeShot, setActiveShot] = useState(0);
   const panelRef = useRef<HTMLDivElement | null>(null);
+  const scrollBodyRef = useRef<HTMLDivElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
@@ -27,17 +41,36 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
     setMounted(true);
   }, []);
 
+  // Reset screenshot slide & inner scroll position whenever a new project opens
+  useEffect(() => {
+    setActiveShot(0);
+    if (scrollBodyRef.current) {
+      scrollBodyRef.current.scrollTop = 0;
+    }
+  }, [project?.id]);
+
+  // Lock background scroll (including Lenis!) and restore exact position on close
   useEffect(() => {
     if (!project) return;
 
-    // Remember trigger element to restore focus on close
     previousFocusRef.current = document.activeElement as HTMLElement | null;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const savedScrollY = window.scrollY;
+    const scrollbarGap =
+      window.innerWidth - document.documentElement.clientWidth;
 
-    // Move focus into dialog cleanly on next frame
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevBodyPaddingRight = document.body.style.paddingRight;
+
+    lenis?.stop();
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    if (scrollbarGap > 0) {
+      document.body.style.paddingRight = `${scrollbarGap}px`;
+    }
+
     const focusTimer = window.setTimeout(() => {
-      closeBtnRef.current?.focus();
+      closeBtnRef.current?.focus({ preventScroll: true });
     }, 30);
 
     const onKeyDown = (e: KeyboardEvent) => {
@@ -46,7 +79,6 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
         return;
       }
 
-      // Keyboard focus trap strictly inside [role="dialog"]
       if (e.key === "Tab" && panelRef.current) {
         const focusables = Array.from(
           panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
@@ -75,13 +107,22 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
 
     return () => {
       window.clearTimeout(focusTimer);
-      document.body.style.overflow = prevOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+      document.body.style.paddingRight = prevBodyPaddingRight;
+      lenis?.start();
+      if (Math.abs(window.scrollY - savedScrollY) > 1) {
+        window.scrollTo({ top: savedScrollY, behavior: "instant" as ScrollBehavior });
+      }
       window.removeEventListener("keydown", onKeyDown);
-      previousFocusRef.current?.focus?.();
+      previousFocusRef.current?.focus?.({ preventScroll: true });
     };
-  }, [project, onClose]);
+  }, [project, onClose, lenis]);
 
   if (!mounted) return null;
+
+  const shots = project?.screenshots ?? [];
+  const currentShot = shots[activeShot] ?? shots[0];
 
   return createPortal(
     <AnimatePresence>
@@ -90,41 +131,49 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
           role="dialog"
           aria-modal="true"
           aria-labelledby={`modal-title-${project.id}`}
+          data-lenis-prevent
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.22 }}
-          className="fixed inset-0 z-[80] flex items-center justify-center p-4 sm:p-6"
+          className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-6 overscroll-contain"
           onClick={onClose}
         >
           {/* Backdrop */}
           <div
+            data-lenis-prevent
             className={`absolute inset-0 backdrop-blur-md ${
-              isLight ? "bg-[#263650]/35" : "bg-[#0d0a16]/80"
+              isLight ? "bg-[#263650]/35" : "bg-[#0d0a16]/82"
             }`}
           />
 
-          {/* Modal panel (theme-aware frosted editorial glass) */}
+          {/* Modal panel — pinned header + independent scrollable content body */}
           <motion.div
             ref={panelRef}
-            initial={{ opacity: 0, scale: 0.94, y: 24 }}
+            data-lenis-prevent
+            initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 18 }}
+            exit={{ opacity: 0, scale: 0.96, y: 16 }}
             transition={{ type: "spring", stiffness: 280, damping: 26 }}
             onClick={(e) => e.stopPropagation()}
-            className="modal-surface relative z-10 w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-3xl p-6 sm:p-8"
+            className="modal-surface relative z-10 flex w-full max-w-3xl max-h-[88vh] flex-col overflow-hidden rounded-3xl overscroll-contain"
           >
             {/* Top accent bar */}
             <div
               aria-hidden="true"
-              className="absolute top-0 left-0 right-0 h-1 rounded-t-3xl"
+              className="absolute top-0 left-0 right-0 z-20 h-1 rounded-t-3xl"
               style={{
                 background: `linear-gradient(90deg, ${project.accentColor}, #B9A4E8, transparent)`,
               }}
             />
 
-            <div className="flex items-start justify-between gap-4">
-              <div>
+            {/* Pinned header (stays reachable while scrolling long project details) */}
+            <div
+              className={`shrink-0 flex items-start justify-between gap-4 border-b px-5 pt-6 pb-4 sm:px-8 sm:pt-7 sm:pb-5 ${
+                isLight ? "border-[#263650]/10" : "border-white/10"
+              }`}
+            >
+              <div className="min-w-0">
                 <span
                   className={`inline-flex items-center rounded-full border px-3 py-1 font-mono-label text-[11px] font-medium ${
                     isLight ? "text-[#263650]" : "text-[#E8DCEB]"
@@ -138,14 +187,14 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                 </span>
                 <h3
                   id={`modal-title-${project.id}`}
-                  className={`mt-3 font-display text-2xl sm:text-3xl font-semibold ${
+                  className={`mt-2.5 font-display text-xl sm:text-3xl font-semibold leading-tight ${
                     isLight ? "text-[#263650]" : "text-[#E8DCEB]"
                   }`}
                 >
                   {project.title}
                 </h3>
                 <p
-                  className={`mt-1 text-sm sm:text-base ${
+                  className={`mt-1 text-xs sm:text-sm ${
                     isLight ? "text-[#4b5d7a]" : "text-[#c8bdd4]"
                   }`}
                 >
@@ -168,208 +217,366 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
               </button>
             </div>
 
-            {/* Meta row */}
+            {/* Independent scrollable content area */}
             <div
-              className={`mt-5 flex flex-wrap items-center gap-4 font-mono-label text-xs ${
-                isLight ? "text-[#4b5d7a]" : "text-[#b8adc4]"
-              }`}
+              ref={scrollBodyRef}
+              data-lenis-prevent
+              onWheel={(e) => e.stopPropagation()}
+              style={{ WebkitOverflowScrolling: "touch" }}
+              className="clean-scroll flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 py-5 sm:px-8 sm:py-6"
             >
-              <span className="inline-flex items-center gap-1.5">
-                <Calendar className="h-4 w-4 text-[#C98BAF]" />
-                {project.period}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Users className="h-4 w-4 text-[#B9A4E8]" />
-                {project.typeLabel}
-              </span>
-            </div>
-
-            {/* Problem Statement */}
-            {project.problemStatement && (
-              <div className="mt-6">
-                <h4
-                  className={`font-mono-label text-[11px] font-semibold uppercase tracking-[0.16em] ${
-                    isLight ? "text-[#4b5d7a]" : "text-[#b8adc4]"
-                  }`}
-                >
-                  Problem Statement
-                </h4>
-                <p
-                  className={`mt-2 text-sm sm:text-[15px] leading-relaxed ${
-                    isLight ? "text-[#263650]" : "text-[#E8DCEB]"
-                  }`}
-                >
-                  {project.problemStatement}
-                </p>
-              </div>
-            )}
-
-            {/* Highlights */}
-            <div className="mt-6">
-              <h4
-                className={`font-mono-label text-[11px] font-semibold uppercase tracking-[0.16em] ${
+              {/* Meta row */}
+              <div
+                className={`flex flex-wrap items-center gap-4 font-mono-label text-xs ${
                   isLight ? "text-[#4b5d7a]" : "text-[#b8adc4]"
                 }`}
               >
-                Key Highlights
-              </h4>
-              <ul className="mt-3 space-y-2.5">
-                {project.highlights.map((bullet, idx) => (
-                  <li
-                    key={idx}
-                    className={`flex items-start gap-3 text-sm sm:text-[15px] leading-relaxed ${
+                <span className="inline-flex items-center gap-1.5">
+                  <Calendar className="h-4 w-4 text-[#C98BAF]" />
+                  {project.period}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Users className="h-4 w-4 text-[#B9A4E8]" />
+                  {project.typeLabel}
+                </span>
+              </div>
+
+              {/* Dashboard Screenshot Gallery (for Analytics projects) */}
+              {currentShot && (
+                <div className="mt-5">
+                  <div
+                    className={`relative overflow-hidden rounded-2xl border ${
+                      isLight
+                        ? "border-[#263650]/12 bg-white"
+                        : "border-white/12 bg-white"
+                    }`}
+                  >
+                    <div className="relative aspect-[1124/627] w-full">
+                      <Image
+                        src={currentShot.src}
+                        alt={currentShot.caption}
+                        fill
+                        sizes="(max-width: 768px) 92vw, 720px"
+                        quality={92}
+                        className="object-contain bg-white"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="mt-2.5 flex items-center justify-between gap-3">
+                    <p
+                      className={`text-xs leading-snug ${
+                        isLight ? "text-[#4b5d7a]" : "text-[#c8bdd4]"
+                      }`}
+                    >
+                      <span className="font-mono-label font-semibold text-[#C98BAF]">
+                        {activeShot + 1}/{shots.length}
+                      </span>{" "}
+                      — {currentShot.caption}
+                    </p>
+
+                    {shots.length > 1 && (
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setActiveShot((i) => (i - 1 + shots.length) % shots.length)
+                          }
+                          aria-label="Previous screenshot"
+                          className={`flex h-8 w-8 items-center justify-center rounded-full border transition ${
+                            isLight
+                              ? "border-[#263650]/15 bg-white text-[#263650] hover:border-[#C98BAF]"
+                              : "border-white/15 bg-white/[0.06] text-[#E8DCEB] hover:border-[#C98BAF]/60"
+                          }`}
+                        >
+                          <ChevronLeft className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setActiveShot((i) => (i + 1) % shots.length)}
+                          aria-label="Next screenshot"
+                          className={`flex h-8 w-8 items-center justify-center rounded-full border transition ${
+                            isLight
+                              ? "border-[#263650]/15 bg-white text-[#263650] hover:border-[#C98BAF]"
+                              : "border-white/15 bg-white/[0.06] text-[#E8DCEB] hover:border-[#C98BAF]/60"
+                          }`}
+                        >
+                          <ChevronRight className="h-4 w-4" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {shots.length > 1 && (
+                    <div className="mt-2.5 flex gap-2 overflow-x-auto pb-1">
+                      {shots.map((shot, sIdx) => (
+                        <button
+                          key={shot.src}
+                          type="button"
+                          onClick={() => setActiveShot(sIdx)}
+                          className={`shrink-0 rounded-full border px-3 py-1 font-mono-label text-[10px] transition ${
+                            sIdx === activeShot
+                              ? "border-[#C98BAF] bg-[#C98BAF]/20 font-semibold " +
+                                (isLight ? "text-[#263650]" : "text-white")
+                              : isLight
+                              ? "border-[#263650]/12 bg-white/70 text-[#4b5d7a] hover:border-[#C98BAF]/50"
+                              : "border-white/10 bg-white/[0.04] text-[#b8adc4] hover:border-[#C98BAF]/45"
+                          }`}
+                        >
+                          {shot.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Verified KPI Strip (for Analytics projects) */}
+              {project.kpis && project.kpis.length > 0 && (
+                <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  {project.kpis.map((kpi) => (
+                    <div
+                      key={kpi.label}
+                      className={`rounded-2xl border p-3.5 ${
+                        isLight
+                          ? "border-[#263650]/10 bg-[#FFF8FA]"
+                          : "border-white/10 bg-white/[0.04]"
+                      }`}
+                    >
+                      <p
+                        className={`font-display text-xl font-semibold tabular-nums ${
+                          isLight ? "text-[#263650]" : "text-[#E8DCEB]"
+                        }`}
+                      >
+                        {kpi.value}
+                      </p>
+                      <p
+                        className={`mt-0.5 font-mono-label text-[10px] leading-tight ${
+                          isLight ? "text-[#4b5d7a]" : "text-[#b8adc4]"
+                        }`}
+                      >
+                        {kpi.label}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Problem Statement */}
+              {project.problemStatement && (
+                <div className="mt-6">
+                  <h4
+                    className={`font-mono-label text-[11px] font-semibold uppercase tracking-[0.16em] ${
+                      isLight ? "text-[#4b5d7a]" : "text-[#b8adc4]"
+                    }`}
+                  >
+                    Business Problem / Context
+                  </h4>
+                  <p
+                    className={`mt-2 text-sm sm:text-[15px] leading-relaxed ${
                       isLight ? "text-[#263650]" : "text-[#E8DCEB]"
                     }`}
                   >
-                    <span
-                      className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full"
-                      style={{
-                        backgroundColor: project.accentColor,
-                        boxShadow: `0 0 8px ${project.accentColor}`,
-                      }}
-                    />
-                    <span>{bullet}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+                    {project.problemStatement}
+                  </p>
+                </div>
+              )}
 
-            {/* Architecture & Pipeline */}
-            {project.architecture && (
+              {/* Highlights */}
               <div className="mt-6">
                 <h4
                   className={`font-mono-label text-[11px] font-semibold uppercase tracking-[0.16em] ${
                     isLight ? "text-[#4b5d7a]" : "text-[#b8adc4]"
                   }`}
                 >
-                  Architecture &amp; Flow
+                  Key Highlights &amp; Features
                 </h4>
+                <ul className="mt-3 space-y-2.5">
+                  {project.highlights.map((bullet, idx) => (
+                    <li
+                      key={idx}
+                      className={`flex items-start gap-3 text-sm sm:text-[15px] leading-relaxed ${
+                        isLight ? "text-[#263650]" : "text-[#E8DCEB]"
+                      }`}
+                    >
+                      <span
+                        className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full"
+                        style={{
+                          backgroundColor: project.accentColor,
+                          boxShadow: `0 0 8px ${project.accentColor}`,
+                        }}
+                      />
+                      <span>{bullet}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Architecture & Pipeline */}
+              {project.architecture && (
+                <div className="mt-6">
+                  <h4
+                    className={`font-mono-label text-[11px] font-semibold uppercase tracking-[0.16em] ${
+                      isLight ? "text-[#4b5d7a]" : "text-[#b8adc4]"
+                    }`}
+                  >
+                    Architecture &amp; Pipeline
+                  </h4>
+                  <p
+                    className={`mt-2 rounded-2xl border p-3.5 text-xs sm:text-sm leading-relaxed ${
+                      isLight
+                        ? "border-[#263650]/10 bg-[#FFF8FA] text-[#263650]"
+                        : "border-white/10 bg-white/[0.04] text-[#d9cee2]"
+                    }`}
+                  >
+                    {project.architecture}
+                  </p>
+                </div>
+              )}
+
+              {/* Verified Insights (for Analytics projects) */}
+              {project.insights && project.insights.length > 0 && (
+                <div className="mt-6">
+                  <h4
+                    className={`font-mono-label text-[11px] font-semibold uppercase tracking-[0.16em] ${
+                      isLight ? "text-[#4b5d7a]" : "text-[#b8adc4]"
+                    }`}
+                  >
+                    Observed Insights (From Dashboard &amp; Analysis)
+                  </h4>
+                  <ul className="mt-3 space-y-2">
+                    {project.insights.map((ins, idx) => (
+                      <li
+                        key={idx}
+                        className={`flex items-start gap-2.5 text-xs sm:text-sm leading-relaxed ${
+                          isLight ? "text-[#263650]" : "text-[#d9cee2]"
+                        }`}
+                      >
+                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#C98BAF]" />
+                        <span>{ins}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* Testing */}
+              {project.testingNote && (
+                <div className="mt-5">
+                  <h4
+                    className={`font-mono-label text-[11px] font-semibold uppercase tracking-[0.16em] ${
+                      isLight ? "text-[#4b5d7a]" : "text-[#b8adc4]"
+                    }`}
+                  >
+                    Testing &amp; Verification
+                  </h4>
+                  <p
+                    className={`mt-2 text-xs sm:text-sm leading-relaxed ${
+                      isLight ? "text-[#4b5d7a]" : "text-[#c8bdd4]"
+                    }`}
+                  >
+                    {project.testingNote}
+                  </p>
+                </div>
+              )}
+
+              {/* Honest scope / transparency note */}
+              {project.scopeNote && (
                 <p
-                  className={`mt-2 rounded-2xl border p-3.5 text-xs sm:text-sm leading-relaxed ${
+                  className={`mt-5 flex items-start gap-2 rounded-2xl border px-3.5 py-2.5 text-xs leading-relaxed ${
                     isLight
-                      ? "border-[#263650]/10 bg-[#FFF8FA] text-[#263650]"
-                      : "border-white/10 bg-white/[0.04] text-[#d9cee2]"
+                      ? "border-[#C98BAF]/35 bg-[#F6DCE7]/30 text-[#4b5d7a]"
+                      : "border-[#C98BAF]/30 bg-[#C98BAF]/10 text-[#d9cee2]"
                   }`}
                 >
-                  {project.architecture}
+                  <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#C98BAF]" />
+                  <span>{project.scopeNote}</span>
                 </p>
-              </div>
-            )}
+              )}
 
-            {/* Testing */}
-            {project.testingNote && (
-              <div className="mt-5">
+              {/* Stack */}
+              <div className="mt-6">
                 <h4
                   className={`font-mono-label text-[11px] font-semibold uppercase tracking-[0.16em] ${
                     isLight ? "text-[#4b5d7a]" : "text-[#b8adc4]"
                   }`}
                 >
-                  Testing &amp; Verification
+                  Tech Stack
                 </h4>
-                <p
-                  className={`mt-2 text-xs sm:text-sm leading-relaxed ${
-                    isLight ? "text-[#4b5d7a]" : "text-[#c8bdd4]"
-                  }`}
-                >
-                  {project.testingNote}
-                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {project.stack.map((tech) => (
+                    <span
+                      key={tech}
+                      className={`rounded-full border px-3 py-1 text-xs font-medium ${
+                        isLight
+                          ? "border-[#263650]/12 bg-[#E9DDFB]/45 text-[#263650]"
+                          : "border-white/12 bg-white/[0.06] text-[#E8DCEB]"
+                      }`}
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                </div>
               </div>
-            )}
 
-            {/* Honest scope / transparency note */}
-            {project.scopeNote && (
-              <p
-                className={`mt-5 flex items-start gap-2 rounded-2xl border px-3.5 py-2.5 text-xs leading-relaxed ${
-                  isLight
-                    ? "border-[#C98BAF]/35 bg-[#F6DCE7]/30 text-[#4b5d7a]"
-                    : "border-[#C98BAF]/30 bg-[#C98BAF]/10 text-[#d9cee2]"
+              {/* Links */}
+              <div
+                className={`mt-7 flex flex-wrap items-center gap-3 border-t pt-5 ${
+                  isLight ? "border-[#263650]/10" : "border-white/10"
                 }`}
               >
-                <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#C98BAF]" />
-                <span>{project.scopeNote}</span>
-              </p>
-            )}
+                {project.liveUrl && (
+                  <a
+                    href={project.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="keep-white inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#B9A4E8] to-[#C98BAF] px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-95 hover:shadow-[0_10px_28px_-8px_rgba(201,139,175,0.5)]"
+                  >
+                    <ExternalLink className="h-4 w-4" />
+                    Open Live Demo
+                  </a>
+                )}
 
-            {/* Stack */}
-            <div className="mt-6">
-              <h4
-                className={`font-mono-label text-[11px] font-semibold uppercase tracking-[0.16em] ${
-                  isLight ? "text-[#4b5d7a]" : "text-[#b8adc4]"
-                }`}
-              >
-                Tech Stack
-              </h4>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {project.stack.map((tech) => (
-                  <span
-                    key={tech}
-                    className={`rounded-full border px-3 py-1 text-xs font-medium ${
+                {project.githubUrl ? (
+                  <a
+                    href={project.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-medium transition ${
                       isLight
-                        ? "border-[#263650]/12 bg-[#E9DDFB]/45 text-[#263650]"
-                        : "border-white/12 bg-white/[0.06] text-[#E8DCEB]"
+                        ? "border-[#263650]/16 bg-white text-[#263650] hover:border-[#C98BAF]"
+                        : "border-white/15 bg-white/[0.06] text-white hover:border-[#C98BAF]/60 hover:bg-white/10"
                     }`}
                   >
-                    {tech}
+                    <Github className="h-4 w-4 text-[#C98BAF]" />
+                    View Source on GitHub
+                  </a>
+                ) : (
+                  <span
+                    className={`inline-flex items-center gap-2 rounded-full border border-dashed px-4 py-2 text-xs font-medium ${
+                      isLight
+                        ? "border-[#263650]/25 bg-[#FFF8FA] text-[#4b5d7a]"
+                        : "border-white/20 bg-white/[0.03] text-[#b8adc4]"
+                    }`}
+                  >
+                    <Github className="h-4 w-4" />
+                    {project.githubTodo}
                   </span>
-                ))}
+                )}
+
+                {!project.liveUrl && (
+                  <span
+                    className={`inline-flex items-center gap-2 rounded-full border border-dashed px-3.5 py-2 text-xs font-medium ${
+                      isLight
+                        ? "border-[#263650]/25 bg-[#FFF8FA] text-[#4b5d7a]"
+                        : "border-white/20 bg-white/[0.03] text-[#b8adc4]"
+                    }`}
+                  >
+                    <Info className="h-3.5 w-3.5 text-[#C98BAF]" />
+                    {project.liveTodo}
+                  </span>
+                )}
               </div>
-            </div>
-
-            {/* Links */}
-            <div
-              className={`mt-8 flex flex-wrap items-center gap-3 border-t pt-6 ${
-                isLight ? "border-[#263650]/10" : "border-white/10"
-              }`}
-            >
-              {project.githubUrl ? (
-                <a
-                  href={project.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="keep-white inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#B9A4E8] to-[#C98BAF] px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-95 hover:shadow-[0_10px_28px_-8px_rgba(201,139,175,0.5)]"
-                >
-                  <Github className="h-4 w-4" />
-                  View Source on GitHub
-                </a>
-              ) : (
-                <span
-                  className={`inline-flex items-center gap-2 rounded-full border border-dashed px-4 py-2 text-xs font-medium ${
-                    isLight
-                      ? "border-[#263650]/25 bg-[#FFF8FA] text-[#4b5d7a]"
-                      : "border-white/20 bg-white/[0.03] text-[#b8adc4]"
-                  }`}
-                >
-                  <Github className="h-4 w-4" />
-                  {project.githubTodo}
-                </span>
-              )}
-
-              {project.liveUrl ? (
-                <a
-                  href={project.liveUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-medium transition ${
-                    isLight
-                      ? "border-[#263650]/16 bg-white text-[#263650] hover:border-[#C98BAF]"
-                      : "border-white/15 bg-white/[0.06] text-white hover:border-[#C98BAF]/60 hover:bg-white/10"
-                  }`}
-                >
-                  <ExternalLink className="h-4 w-4 text-[#C98BAF]" />
-                  Live Demo
-                </a>
-              ) : (
-                <span
-                  className={`inline-flex items-center gap-2 rounded-full border border-dashed px-3.5 py-2 text-xs font-medium ${
-                    isLight
-                      ? "border-[#263650]/25 bg-[#FFF8FA] text-[#4b5d7a]"
-                      : "border-white/20 bg-white/[0.03] text-[#b8adc4]"
-                  }`}
-                >
-                  <Info className="h-3.5 w-3.5 text-[#C98BAF]" />
-                  {project.liveTodo}
-                </span>
-              )}
             </div>
           </motion.div>
         </motion.div>

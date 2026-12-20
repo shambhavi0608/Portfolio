@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { motion } from "framer-motion";
-import { ArrowUpRight, Calendar, Github } from "lucide-react";
+import { ArrowUpRight, Calendar, ExternalLink, Github } from "lucide-react";
 import { PORTFOLIO, type ProjectItem } from "@/data/portfolio";
 import { TiltCard } from "@/components/TiltCard";
 import { ProjectModal } from "@/components/ProjectModal";
@@ -157,6 +158,22 @@ export function ProjectsSection() {
                       <span>{project.period}</span>
                     </div>
 
+                    {/* Optional crisp dashboard preview thumbnail (never stretched) */}
+                    {project.previewImage && (
+                      <div className="mt-4 overflow-hidden rounded-2xl border border-white/12 bg-white shadow-[0_8px_24px_-12px_rgba(0,0,0,0.45)]">
+                        <div className="relative aspect-[1124/627] w-full">
+                          <Image
+                            src={project.previewImage}
+                            alt={project.previewAlt || `${project.title} preview`}
+                            fill
+                            sizes="(max-width: 768px) 92vw, (max-width: 1024px) 46vw, 340px"
+                            quality={90}
+                            className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+                          />
+                        </div>
+                      </div>
+                    )}
+
                     <p className="mt-4 text-sm leading-relaxed text-[#abb3cb]">
                       {project.summary}
                     </p>
@@ -179,23 +196,38 @@ export function ProjectsSection() {
                     </div>
 
                     {/* Footer row */}
-                    <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-6 border-t border-white/[0.08]">
-                      {project.githubUrl ? (
-                        <a
-                          href={project.githubUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={(e) => e.stopPropagation()}
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C98BAF] transition hover:text-white"
-                        >
-                          <Github className="h-3.5 w-3.5" />
-                          GitHub Repo
-                        </a>
-                      ) : (
-                        <span className="font-mono-label text-[10px] text-[#7f87a3]">
-                          {project.githubTodo}
-                        </span>
-                      )}
+                    <div className="mt-auto flex flex-wrap items-center justify-between gap-2.5 pt-6 border-t border-white/[0.08]">
+                      <div className="flex flex-wrap items-center gap-3">
+                        {project.githubUrl ? (
+                          <a
+                            href={project.githubUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C98BAF] transition hover:text-white"
+                          >
+                            <Github className="h-3.5 w-3.5" />
+                            GitHub
+                          </a>
+                        ) : (
+                          <span className="font-mono-label text-[10px] text-[#7f87a3]">
+                            {project.githubTodo}
+                          </span>
+                        )}
+
+                        {project.liveUrl && (
+                          <a
+                            href={project.liveUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-[#78B7E8] transition hover:text-white"
+                          >
+                            <ExternalLink className="h-3.5 w-3.5" />
+                            Live Demo
+                          </a>
+                        )}
+                      </div>
 
                       <button
                         type="button"

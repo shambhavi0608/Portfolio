@@ -120,48 +120,58 @@ function SkillCategoryCard({
           </div>
         </div>
 
-        {/* BACK: Categorized skills list */}
+        {/* BACK: Categorized, independently scrollable skills list (Lenis-safe) */}
         <div
           aria-hidden={!showBack}
-          className={`flip-face flip-back clean-scroll crystal-card flex flex-col justify-between overflow-y-auto rounded-[30px] p-5 sm:p-6 bg-white/75 ${
+          data-lenis-prevent
+          style={{ WebkitOverflowScrolling: "touch" }}
+          className={`flip-face flip-back clean-scroll crystal-card flex flex-col overflow-hidden rounded-[30px] bg-white/75 ${
             !showBack ? "pointer-events-none" : ""
           }`}
         >
-          <div>
-            <div className="flex items-center justify-between border-b border-[#0e2042]/12 pb-2.5">
-              <span className="font-mono-label text-[11px] uppercase tracking-[0.16em] text-[#264b80]">
-                {card.monoLabel}
-              </span>
-              <span className="font-mono-label text-[11px] font-semibold text-[#0e2042]">
-                {card.index}
-              </span>
-            </div>
-
-            <div className="mt-3.5 space-y-3">
-              {card.groups.map((group) => (
-                <div key={group.label}>
-                  {card.groups.length > 1 && (
-                    <p className="mb-1.5 font-mono-label text-[10px] uppercase tracking-[0.12em] text-[#355a8f]">
-                      {group.label}
-                    </p>
-                  )}
-                  <div className="flex flex-wrap gap-1.5">
-                    {group.items.map((item) => (
-                      <span
-                        key={item}
-                        className="rounded-full border border-white/85 bg-white/78 px-2.5 py-0.5 text-[11px] font-medium text-[#0c2144] shadow-[0_2px_8px_rgba(14,48,112,0.08)]"
-                      >
-                        {item}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
+          <div className="shrink-0 flex items-center justify-between border-b border-[#0e2042]/12 px-5 pt-5 pb-2.5 sm:px-6">
+            <span className="font-mono-label text-[11px] uppercase tracking-[0.16em] text-[#264b80]">
+              {card.monoLabel} · {card.totalCount}
+            </span>
+            <span className="font-mono-label text-[11px] font-semibold text-[#0e2042]">
+              {card.index}
+            </span>
           </div>
 
-          <p className="mt-3 font-mono-label text-[10px] uppercase tracking-[0.12em] text-[#2d5388]">
-            Click to flip back
+          <div
+            data-lenis-prevent
+            onWheel={(e) => e.stopPropagation()}
+            className="clean-scroll flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 py-3.5 sm:px-6 space-y-3.5"
+          >
+            {card.note && (
+              <p className="rounded-xl border border-[#C98BAF]/30 bg-[#F6DCE7]/40 px-3 py-1.5 text-[10px] leading-snug text-[#263650] dark:border-[#C98BAF]/30 dark:bg-[#C98BAF]/12 dark:text-[#e8dceb]">
+                {card.note}
+              </p>
+            )}
+
+            {card.groups.map((group) => (
+              <div key={group.label}>
+                {card.groups.length > 1 && (
+                  <p className="mb-1.5 font-mono-label text-[10px] uppercase tracking-[0.12em] text-[#355a8f]">
+                    {group.label}
+                  </p>
+                )}
+                <div className="flex flex-wrap gap-1.5">
+                  {group.items.map((item) => (
+                    <span
+                      key={item}
+                      className="rounded-full border border-white/85 bg-white/78 px-2.5 py-0.5 text-[11px] font-medium text-[#0c2144] shadow-[0_2px_8px_rgba(14,48,112,0.08)]"
+                    >
+                      {item}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <p className="shrink-0 border-t border-[#0e2042]/12 px-5 py-2.5 sm:px-6 font-mono-label text-[10px] uppercase tracking-[0.12em] text-[#2d5388]">
+            {card.totalCount > 12 ? "Scroll list · click to flip back" : "Click to flip back"}
           </p>
         </div>
       </div>

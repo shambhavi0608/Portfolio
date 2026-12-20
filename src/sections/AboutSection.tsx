@@ -226,7 +226,7 @@ export function AboutSection() {
                 {PORTFOLIO.about.bio}
               </p>
               <div className="mt-5 flex flex-wrap gap-2">
-                {["Java & OOP", "Full-Stack Web", "SQL & Analytics", "Spring Boot", "AI & NLP", "Open Source"].map(
+                {["Java & OOP", "Full-Stack Web", "SQL & Analytics", "REST APIs", "AI & NLP", "Open Source"].map(
                   (pill) => (
                     <span
                       key={pill}
