@@ -53,23 +53,13 @@ export function ProjectsSection() {
             </h2>
           </div>
           <p className="max-w-sm text-sm sm:text-base text-[#9fa8c2]">
-            Five builds across full-stack engineering, data analytics, AI integration, and systems security. Hover to straighten; click to explore.
+            Four builds across data analytics, full-stack web engineering, Java desktop systems, and encrypted networking. Hover to straighten; click to explore.
           </p>
         </motion.div>
 
-        {/* Reference C: Tilted, overlapping 3D-perspective cards */}
-        <div className="perspective-1400 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-x-5 lg:gap-y-8">
+        {/* Symmetric 2x2 grid of tilted 3D-perspective project cards */}
+        <div className="perspective-1400 grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-7">
           {PORTFOLIO.projects.map((project, idx) => {
-            const isHeroCard = idx === 0;
-            const overlapClass =
-              applyTilt && !isHeroCard
-                ? idx % 3 === 1
-                  ? "xl:-ml-1.5 xl:mt-3"
-                  : idx % 3 === 2
-                  ? "xl:-ml-1.5 xl:-mt-1.5"
-                  : "xl:mt-1.5"
-                : "";
-
             return (
               <motion.div
                 key={project.id}
@@ -99,9 +89,7 @@ export function ProjectsSection() {
                       }
                     : undefined
                 }
-                className={`relative transition-[z-index] hover:z-30 ${
-                  isHeroCard ? "md:col-span-2 lg:col-span-2" : ""
-                } ${overlapClass}`}
+                className="relative transition-[z-index] hover:z-30"
               >
                 <TiltCard
                   accentColor={project.accentColor}
@@ -171,19 +159,17 @@ export function ProjectsSection() {
 
                     {/* Rounded pill stack chips */}
                     <div className="mt-5 flex flex-wrap gap-1.5">
-                      {project.stack
-                        .slice(0, isHeroCard ? 11 : 6)
-                        .map((tech) => (
-                          <span
-                            key={tech}
-                            className="rounded-full border border-white/10 bg-white/[0.045] px-2.5 py-1 text-[11px] font-medium text-[#dde2f0]"
-                          >
-                            {tech}
-                          </span>
-                        ))}
-                      {project.stack.length > (isHeroCard ? 11 : 6) && (
+                      {project.stack.slice(0, 8).map((tech) => (
+                        <span
+                          key={tech}
+                          className="rounded-full border border-white/10 bg-white/[0.045] px-2.5 py-1 text-[11px] font-medium text-[#dde2f0]"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                      {project.stack.length > 8 && (
                         <span className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[11px] text-[#98a1bc]">
-                          +{project.stack.length - (isHeroCard ? 11 : 6)}
+                          +{project.stack.length - 8}
                         </span>
                       )}
                     </div>
