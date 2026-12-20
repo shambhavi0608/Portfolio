@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Award, BadgeCheck, Sparkles, Trophy } from "lucide-react";
+import { Award, BadgeCheck, ExternalLink, Sparkles, Trophy } from "lucide-react";
 import { PORTFOLIO } from "@/data/portfolio";
 
 export function CredentialsSection() {
@@ -48,20 +48,58 @@ export function CredentialsSection() {
                     <div className="flex items-start justify-between gap-2">
                       <span className="font-mono-label text-[11px] text-[#C98BAF]">
                         {cert.date}
+                        {cert.validUntil ? ` – ${cert.validUntil}` : ""}
                       </span>
-                      {cert.badge && (
+                      {(cert.badge || cert.score) && (
                         <span className="inline-flex items-center gap-1 rounded-full border border-[#C98BAF]/40 bg-[#C98BAF]/12 px-2 py-0.5 font-mono-label text-[10px] font-semibold uppercase tracking-wide text-[#ffd1ef]">
                           <Sparkles className="h-2.5 w-2.5" />
-                          {cert.badge}
+                          {[cert.badge, cert.score].filter(Boolean).join(" · ")}
                         </span>
                       )}
                     </div>
                     <h3 className="mt-2.5 font-display text-base font-medium leading-snug text-white">
                       {cert.title}
                     </h3>
+                    {cert.detail && (
+                      <p className="mt-2 text-xs leading-relaxed text-[#b7bfd6]">
+                        {cert.detail}
+                      </p>
+                    )}
+                    {cert.skills && cert.skills.length > 0 && (
+                      <div className="mt-3 flex flex-wrap gap-1.5">
+                        {cert.skills.map((skill) => (
+                          <span
+                            key={skill}
+                            className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[10px] text-[#d3d9eb]"
+                          >
+                            {skill}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
 
-                  <p className="mt-3 text-xs text-[#9fa8c2]">{cert.issuer}</p>
+                  <div className="mt-3.5 flex flex-col gap-1.5 border-t border-white/[0.08] pt-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-xs text-[#9fa8c2]">{cert.issuer}</p>
+                      {cert.verifyUrl && (
+                        <a
+                          href={cert.verifyUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 font-mono-label text-[10px] font-medium text-[#C98BAF] transition hover:text-white"
+                        >
+                          Verify
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                      )}
+                    </div>
+                    {cert.credentialId && (
+                      <p className="font-mono-label text-[10px] text-[#838ca8]">
+                        ID: {cert.credentialId}
+                      </p>
+                    )}
+                  </div>
                 </motion.article>
               ))}
             </div>
@@ -112,9 +150,16 @@ export function CredentialsSection() {
                       )}
                     </div>
                     <div>
-                      <span className="font-mono-label text-[11px] text-[#C98BAF]">
-                        {ach.date}
-                      </span>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono-label text-[11px] text-[#C98BAF]">
+                          {ach.date}
+                        </span>
+                        {ach.category && (
+                          <span className="rounded-full border border-white/12 bg-white/[0.05] px-2 py-0.5 font-mono-label text-[10px] text-[#b7bfd6]">
+                            {ach.category}
+                          </span>
+                        )}
+                      </div>
                       <h3 className="mt-1 font-display text-lg font-semibold text-white">
                         {ach.title}
                       </h3>

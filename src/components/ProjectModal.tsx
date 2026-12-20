@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Calendar, ExternalLink, Github, Info, Users, X } from "lucide-react";
 import type { ProjectItem } from "@/data/portfolio";
@@ -17,9 +18,14 @@ const FOCUSABLE_SELECTOR =
 export function ProjectModal({ project, onClose }: ProjectModalProps) {
   const { theme } = useTheme();
   const isLight = theme === "light";
+  const [mounted, setMounted] = useState(false);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (!project) return;
@@ -75,7 +81,9 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
     };
   }, [project, onClose]);
 
-  return (
+  if (!mounted) return null;
+
+  return createPortal(
     <AnimatePresence>
       {project && (
         <motion.div
@@ -176,6 +184,26 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
               </span>
             </div>
 
+            {/* Problem Statement */}
+            {project.problemStatement && (
+              <div className="mt-6">
+                <h4
+                  className={`font-mono-label text-[11px] font-semibold uppercase tracking-[0.16em] ${
+                    isLight ? "text-[#4b5d7a]" : "text-[#b8adc4]"
+                  }`}
+                >
+                  Problem Statement
+                </h4>
+                <p
+                  className={`mt-2 text-sm sm:text-[15px] leading-relaxed ${
+                    isLight ? "text-[#263650]" : "text-[#E8DCEB]"
+                  }`}
+                >
+                  {project.problemStatement}
+                </p>
+              </div>
+            )}
+
             {/* Highlights */}
             <div className="mt-6">
               <h4
@@ -205,6 +233,62 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                 ))}
               </ul>
             </div>
+
+            {/* Architecture & Pipeline */}
+            {project.architecture && (
+              <div className="mt-6">
+                <h4
+                  className={`font-mono-label text-[11px] font-semibold uppercase tracking-[0.16em] ${
+                    isLight ? "text-[#4b5d7a]" : "text-[#b8adc4]"
+                  }`}
+                >
+                  Architecture &amp; Flow
+                </h4>
+                <p
+                  className={`mt-2 rounded-2xl border p-3.5 text-xs sm:text-sm leading-relaxed ${
+                    isLight
+                      ? "border-[#263650]/10 bg-[#FFF8FA] text-[#263650]"
+                      : "border-white/10 bg-white/[0.04] text-[#d9cee2]"
+                  }`}
+                >
+                  {project.architecture}
+                </p>
+              </div>
+            )}
+
+            {/* Testing */}
+            {project.testingNote && (
+              <div className="mt-5">
+                <h4
+                  className={`font-mono-label text-[11px] font-semibold uppercase tracking-[0.16em] ${
+                    isLight ? "text-[#4b5d7a]" : "text-[#b8adc4]"
+                  }`}
+                >
+                  Testing &amp; Verification
+                </h4>
+                <p
+                  className={`mt-2 text-xs sm:text-sm leading-relaxed ${
+                    isLight ? "text-[#4b5d7a]" : "text-[#c8bdd4]"
+                  }`}
+                >
+                  {project.testingNote}
+                </p>
+              </div>
+            )}
+
+            {/* Honest scope / transparency note */}
+            {project.scopeNote && (
+              <p
+                className={`mt-5 flex items-start gap-2 rounded-2xl border px-3.5 py-2.5 text-xs leading-relaxed ${
+                  isLight
+                    ? "border-[#C98BAF]/35 bg-[#F6DCE7]/30 text-[#4b5d7a]"
+                    : "border-[#C98BAF]/30 bg-[#C98BAF]/10 text-[#d9cee2]"
+                }`}
+              >
+                <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#C98BAF]" />
+                <span>{project.scopeNote}</span>
+              </p>
+            )}
 
             {/* Stack */}
             <div className="mt-6">
@@ -290,6 +374,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }

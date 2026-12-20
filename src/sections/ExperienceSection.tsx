@@ -179,16 +179,50 @@ export function ExperienceSection() {
                       <h3 className="mt-3 font-display text-lg sm:text-xl font-semibold text-white">
                         {item.role}
                       </h3>
-                      <p
-                        className="mt-0.5 text-sm font-medium"
-                        style={{ color: item.accentColor }}
-                      >
-                        {item.organization}
-                      </p>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-2">
+                        <p
+                          className="text-sm font-medium"
+                          style={{ color: item.accentColor }}
+                        >
+                          {item.organization}
+                        </p>
+                        {item.employmentType && (
+                          <span className="rounded-full border border-white/12 bg-white/[0.05] px-2 py-0.5 font-mono-label text-[10px] text-[#b7bfd6]">
+                            {item.employmentType}
+                          </span>
+                        )}
+                      </div>
 
-                      <p className="mt-3 text-sm leading-relaxed text-[#b7bfd6]">
-                        {item.description}
-                      </p>
+                      {item.bullets && item.bullets.length > 0 ? (
+                        <ul className="mt-3 space-y-1.5 text-sm leading-relaxed text-[#b7bfd6]">
+                          {item.bullets.map((bullet, bIdx) => (
+                            <li key={bIdx} className="flex items-start gap-2.5">
+                              <span
+                                className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full"
+                                style={{ backgroundColor: item.accentColor }}
+                              />
+                              <span>{bullet}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="mt-3 text-sm leading-relaxed text-[#b7bfd6]">
+                          {item.description}
+                        </p>
+                      )}
+
+                      {item.tools && item.tools.length > 0 && (
+                        <div className="mt-4 flex flex-wrap gap-1.5">
+                          {item.tools.map((tool) => (
+                            <span
+                              key={tool}
+                              className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-[11px] text-[#d3d9eb]"
+                            >
+                              {tool}
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </article>
                   </div>
                 </div>

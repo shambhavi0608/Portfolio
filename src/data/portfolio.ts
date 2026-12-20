@@ -34,6 +34,21 @@ export interface SkillCardItem {
   totalCount: number;
 }
 
+export interface EducationItem {
+  id: string;
+  degree: string;
+  institution: string;
+  location?: string;
+  duration: string;
+  score: string;
+  details?: string;
+}
+
+export interface SpokenLanguageItem {
+  name: string;
+  proficiency: string;
+}
+
 export interface ProjectItem {
   id: string;
   index: string;
@@ -44,6 +59,10 @@ export interface ProjectItem {
   category: string;
   accentColor: string;
   summary: string;
+  problemStatement?: string;
+  architecture?: string;
+  testingNote?: string;
+  scopeNote?: string;
   highlights: string[];
   stack: string[];
   githubUrl?: string;
@@ -58,8 +77,11 @@ export interface ExperienceItem {
   role: string;
   organization: string;
   location?: string;
+  employmentType?: string;
   period: string;
   description: string;
+  bullets?: string[];
+  tools?: string[];
   accentColor: string;
 }
 
@@ -68,6 +90,12 @@ export interface CertificationItem {
   title: string;
   issuer: string;
   date: string;
+  validUntil?: string;
+  credentialId?: string;
+  score?: string;
+  detail?: string;
+  skills?: string[];
+  verifyUrl?: string;
   badge?: string;
 }
 
@@ -77,6 +105,7 @@ export interface AchievementItem {
   organization: string;
   date: string;
   detail?: string;
+  category?: "Award" | "Competition" | "Scholarship";
 }
 
 export const PORTFOLIO = {
@@ -122,7 +151,39 @@ export const PORTFOLIO = {
   about: {
     eyebrow: "01 // about",
     heading: "Grounded in fundamentals. Built for production.",
-    bio: "Final-year B.Tech Computer Science and Engineering student at SRM IST, Ghaziabad (CGPA 9.69/10, expected 2027). Strong foundations in Java, OOP, SQL and DBMS, with hands-on experience building full-stack web applications, REST APIs, database-driven systems, data analytics dashboards and a computer-vision ML project. Open-source contributor, campus ambassador and community mentor.",
+    bio: "Final-year B.Tech Computer Science and Engineering student at SRM Institute of Science and Technology, Ghaziabad (CGPA 9.69/10, expected 2027). My core strengths sit in Java, OOP, SQL, and DBMS, applied across full-stack web platforms (Node.js, Express, MongoDB, React), Spring Boot backend systems, desktop operations software, and end-to-end data analytics pipelines using Python, Pandas, SQL, and Power BI. Alongside coursework, I contribute to open source, mentor peers in Java at ISTE SRM NCR, and continue building foundations in AI and NLP.",
+    education: [
+      {
+        id: "srm-btech",
+        degree: "B.Tech — Computer Science and Engineering",
+        institution: "SRM Institute of Science and Technology",
+        location: "Ghaziabad",
+        duration: "Expected 2027",
+        score: "CGPA 9.69 / 10",
+        details: "Academic Excellence Scholarship recipient (10.0 SGPA for two consecutive semesters)",
+      },
+      {
+        id: "cms-xii",
+        degree: "Class XII (CISCE) — PCM with Computer Science",
+        institution: "City Montessori School",
+        location: "Rajendra Nagar, Lucknow",
+        duration: "2023",
+        score: "94.2%",
+      },
+      {
+        id: "cms-x",
+        degree: "Class X (ICSE) — Science",
+        institution: "City Montessori School",
+        location: "Rajendra Nagar, Lucknow",
+        duration: "2021",
+        score: "97.16%",
+      },
+    ] as EducationItem[],
+    spokenLanguages: [
+      { name: "English", proficiency: "Professional Working" },
+      { name: "Hindi", proficiency: "Native" },
+      { name: "French", proficiency: "Fundamental" },
+    ] as SpokenLanguageItem[],
     highlights: [
       {
         id: "cgpa",
@@ -329,16 +390,21 @@ export const PORTFOLIO = {
       category: "Data Analytics",
       accentColor: "#B9A4E8",
       summary:
-        "Cleaned customer shopping data, answered SQL revenue and retention questions, and built an interactive Power BI KPI and segment dashboard.",
+        "End-to-end BI pipeline from raw retail CSV to an interactive Power BI dashboard analyzing demographics, spending patterns, discounts, and subscription trends.",
+      problemStatement:
+        "Retail businesses generate large volumes of transaction data; turning raw records into structured answers on customer segments, revenue drivers, and retention requires clean pipelines and repeatable analysis.",
+      architecture:
+        "Excel quality checks (duplicates, missing ratings, outliers) -> Python (Pandas, SQLAlchemy) cleaning & feature engineering -> MySQL structured analysis (10 business questions via CTEs, subqueries, CASE, and window functions) -> Power BI ODBC dashboard with DAX measures and slicers.",
       highlights: [
-        "Analyzed customer shopping data for sales, purchasing and segment trends.",
-        "Cleaned and transformed data (missing values, feature engineering) for segmentation and purchase-frequency analysis.",
-        "Used SQL for revenue, discounts, subscriptions, product performance and repeat-customer questions.",
-        "Built an interactive Power BI KPI and segment dashboard.",
+        "Audited raw dataset in Excel for duplicate Customer IDs, missing Review Ratings, and Purchase Amount outliers.",
+        "Cleaned column names, imputed missing values category-wise, and engineered Age Group and Purchase Frequency features in Python (Pandas).",
+        "Loaded cleaned data into MySQL via SQLAlchemy and answered 10 business questions covering revenue, discounts, subscriptions, and repeat customers.",
+        "Built an interactive Power BI dashboard with KPI cards, category/age-group revenue charts, subscription breakdown, and cross-filtering slicers.",
       ],
-      stack: ["Python", "Pandas", "SQL", "Power BI"],
-      githubTodo: "Repository available on request",
-      liveTodo: "Dashboard preview coming soon",
+      stack: ["Python", "Pandas", "SQLAlchemy", "MySQL", "SQL", "MS Excel", "Power BI", "DAX"],
+      githubUrl:
+        "https://github.com/shambhavi0608/customer-behavior-analysis-dashboard",
+      liveTodo: "Interactive PBIX included in GitHub repo",
       defaultTilt: -1.3,
     },
     {
@@ -351,12 +417,16 @@ export const PORTFOLIO = {
       category: "Full-Stack Web",
       accentColor: "#78B7E8",
       summary:
-        "Listing management platform with session auth, owner-based authorization, Cloudinary media, Mapbox location data, reviews, and reservations.",
+        "MVC full-stack property listing and rental platform with session auth, owner-based authorization, Cloudinary media, Mapbox maps, Joi validation, and reviews.",
+      problemStatement:
+        "Demonstrates a complete backend-driven property rental workflow covering relational-style references, secure session authentication, media storage, geolocation, and strict ownership controls.",
+      architecture:
+        "Model-View-Controller (MVC) architecture using Node.js, Express.js, EJS templates, and MongoDB Atlas via Mongoose, with Passport.js session auth, Joi server-side validation, connect-flash feedback, Cloudinary uploads, and Mapbox geocoding/maps.",
       highlights: [
-        "Browse, create, update and manage listings.",
-        "Authentication and session-based access control with owner-based authorization.",
-        "Cloudinary image storage and Mapbox location data.",
-        "Search, category filtering, reviews and reservation workflows.",
+        "Full property listing CRUD (browse, create, edit, delete) with search and category filtering.",
+        "Authentication and session-based access control using Passport.js and Express Session, plus owner-only authorization for edits, deletes, and reviews.",
+        "Integrated Cloudinary for hosted image uploads and Mapbox for interactive listing locations.",
+        "Added Joi server-side validation, connect-flash status alerts, star-rating reviews, and reservation workflows.",
       ],
       stack: [
         "Node.js",
@@ -365,11 +435,12 @@ export const PORTFOLIO = {
         "Mongoose",
         "EJS",
         "Passport.js",
+        "Joi",
         "Cloudinary",
         "Mapbox",
       ],
-      githubTodo: "Repository available on request",
-      liveTodo: "Live demo coming soon",
+      githubUrl: "https://github.com/shambhavi0608/Wanderlust",
+      liveTodo: "Render deployment link pending rate-limit check",
       defaultTilt: 1.3,
     },
     {
@@ -382,31 +453,48 @@ export const PORTFOLIO = {
       category: "Java Desktop & SQL",
       accentColor: "#C98BAF",
       summary:
-        "Role-based desktop system for admissions, room allocation, staff management, live operations stats, occupancy analytics, and budget recommendations.",
+        "Desktop hospital operations system built with Java Swing, MySQL, and JDBC covering admissions, room allocation, staff management, role-based access, and occupancy analytics.",
+      problemStatement:
+        "Streamlines core hospital desk workflows—patient records, room assignment, ambulance/staff tracking, and budget-aware room selection—inside one database-backed desktop interface.",
+      architecture:
+        "Java Swing desktop client organized into login, registration, rooms, ambulance, and db modules, connected to MySQL over JDBC with role-based operational views.",
       highlights: [
-        "Desktop system for patient admission, updates, discharge, room allocation and staff information.",
-        "Role-based access for Admin, Doctor, Nurse and Patient.",
-        "Live operations dashboard with patient/room statistics, occupancy analytics and budget-based room recommendations.",
+        "Patient admission, updates, discharge, room allocation, ambulance tracking, and staff information workflows.",
+        "Role-based access views for Admin, Doctor, Nurse, and Patient with input validation and error feedback.",
+        "Live operations dashboard displaying patient/room statistics, occupancy analytics, and budget-based room recommendations.",
       ],
-      stack: ["Java Swing", "MySQL", "JDBC"],
+      stack: ["Java Swing", "MySQL", "JDBC", "Core Java"],
       githubUrl:
         "https://github.com/shambhavi0608/Hospital-Management-System--by-Shambhavi",
-      liveTodo: "Demo walkthrough coming soon",
+      scopeNote:
+        "Repository includes ER diagram, SQL screenshots, and setup instructions; please confirm whether newer CareFlow dashboard modules are pushed to this repo or a separate branch/repo.",
+      liveTodo: "Desktop app — screenshots available in GitHub repo",
       defaultTilt: 1.2,
     },
     {
       id: "upi-mesh",
       index: "04",
       title: "UPI Offline Mesh Network",
-      subtitle: "Offline-First Encrypted Payment System",
+      subtitle: "Offline-First Encrypted Payment System (Demo)",
       period: "May 2024 - Present",
       typeLabel: "Personal",
       category: "Systems & Security",
       accentColor: "#B9A4E8",
       summary:
-        "Peer-to-peer payment system using encrypted transaction validation, Bluetooth LE Mesh, wallet management, and WebSocket reconciliation.",
+        "Spring Boot backend and software mesh simulator demonstrating encrypted offline UPI-style payments hopped across untrusted devices with idempotent server settlement.",
+      problemStatement:
+        "Explores how payment instructions can traverse untrusted offline intermediaries without leaking contents, getting tampered with, or double-settling when multiple bridge nodes upload the same packet simultaneously.",
+      architecture:
+        "Spring Boot 3.3 backend with hybrid RSA-2048 + AES-256-GCM encryption, TTL-bounded gossip simulator, atomic compare-and-set deduplication on ciphertext hash, nonce/timestamp replay rejection, H2/JPA ledger, and WebSocket reconciliation dashboard.",
+      testingNote:
+        "Includes IdempotencyConcurrencyTest (JUnit 5), firing three concurrent threads delivering the same encrypted packet and asserting exact-once settlement.",
+      scopeNote:
+        "This repository is the server-side settlement engine plus a software simulator of Bluetooth-style mesh hops — no physical Bluetooth LE hardware is claimed.",
       highlights: [
-        "Offline-first peer-to-peer payment system with encrypted transaction validation, wallet management, WebSocket reconciliation and monitoring dashboards.",
+        "Hybrid RSA-2048 + AES-256-GCM encryption keeps payment instructions unreadable and tamper-evident across intermediary hops.",
+        "Idempotent settlement via atomic compare-and-set on the ciphertext hash ensures duplicate uploads from multiple bridge nodes settle exactly once.",
+        "Nonce and timestamp validation rejects tampered or replayed packets before they reach the ledger.",
+        "Includes an interactive local demo dashboard to inject payments, step gossip rounds, upload via bridge nodes, and inspect settlement state.",
       ],
       stack: [
         "Java 17",
@@ -415,11 +503,11 @@ export const PORTFOLIO = {
         "AES-256-GCM",
         "H2",
         "JPA",
-        "Bluetooth LE Mesh",
+        "WebSockets",
         "JUnit 5",
       ],
-      githubTodo: "Repository available on request",
-      liveTodo: "Live demo coming soon",
+      githubUrl: "https://github.com/shambhavi0608/OfflineUPIMesh",
+      liveTodo: "Run locally with mvnw spring-boot:run",
       defaultTilt: -1.1,
     },
   ] as ProjectItem[],
@@ -429,9 +517,15 @@ export const PORTFOLIO = {
       id: "iste",
       role: "Core Member",
       organization: "ISTE SRM NCR",
+      employmentType: "Student Leadership",
       period: "Sep 2024 - Present",
       description:
-        "Led Java workshops and mentored 50+ students on OOP and GUI.",
+        "Spearheaded Java workshops and mentored 50+ students on OOP and GUI development with Java.",
+      bullets: [
+        "Led hands-on Java programming workshops for campus peers.",
+        "Mentored 50+ students on Object-Oriented Programming and GUI design with Java.",
+      ],
+      tools: ["Java", "OOP", "Java Swing"],
       accentColor: "#C98BAF",
     },
     {
@@ -439,35 +533,56 @@ export const PORTFOLIO = {
       role: "Shopify Developer Intern",
       organization: "ZeeFinds",
       location: "Remote",
+      employmentType: "Full-Time Internship",
       period: "Jun - Aug 2025",
       description:
-        "Built and customized Shopify storefronts with Liquid, HTML, CSS, JS; responsive themes increased user engagement by 30%.",
+        "Developed and customized Shopify storefronts with responsive, interactive themes that increased user engagement by 30%.",
+      bullets: [
+        "Developed and customized Shopify storefronts using Liquid, HTML, CSS, and JavaScript.",
+        "Built responsive, interactive themes that increased user engagement by 30%.",
+      ],
+      tools: ["Shopify Liquid", "HTML", "CSS", "JavaScript"],
       accentColor: "#B9A4E8",
     },
     {
       id: "gssoc",
       role: "Open Source Contributor & Campus Ambassador",
-      organization: "GirlScript Summer of Code",
+      organization: "GirlScript Summer of Code (GSSoC)",
+      location: "Remote",
+      employmentType: "Program-based",
       period: "May - Sep 2025",
       description:
-        "Resolved issues, merged pull requests, and promoted open-source on campus.",
+        "Contributed merged pull requests to open-source repositories and led campus awareness initiatives.",
+      bullets: [
+        "Resolved issues and submitted merged pull requests across open-source projects using Git/GitHub.",
+        "Promoted open-source culture on campus by driving participation and conducting technical awareness sessions.",
+      ],
+      tools: ["Git", "GitHub", "Open Source"],
       accentColor: "#78B7E8",
     },
     {
       id: "internship-studio",
       role: "UI/UX Intern",
       organization: "Internship Studio",
+      location: "Remote",
+      employmentType: "Internship",
       period: "Jan - Mar 2024",
-      description: "Created grocery app wireframes and Figma prototypes.",
+      description: "Designed grocery app wireframes and interactive prototypes in Figma.",
+      tools: ["Figma", "Wireframing", "Prototyping"],
       accentColor: "#78B7E8",
     },
     {
       id: "younity",
       role: "Business Development Intern",
       organization: "Younity.in",
+      employmentType: "Marketing Internship",
       period: "Jun - Jul 2023",
       description:
-        "Client outreach, 25% growth, \"Star Performer\" award.",
+        "Led client outreach initiatives, achieving 25% growth and earning the \"Star Performer\" award.",
+      bullets: [
+        "Executed client outreach and engagement initiatives, achieving 25% growth.",
+        "Recognized as \"Star Performer\" for exceeding targets and demonstrating team leadership.",
+      ],
       accentColor: "#B9A4E8",
     },
   ] as ExperienceItem[],
@@ -475,9 +590,13 @@ export const PORTFOLIO = {
   certifications: [
     {
       id: "oca-java",
-      title: "Oracle Certified Associate, Java SE 8 Programmer",
-      issuer: "Oracle",
+      title: "Oracle Certified Associate, Java SE 8 Programmer (OCA)",
+      issuer: "Oracle Corporation",
       date: "May 2026",
+      validUntil: "Jan 2028",
+      detail:
+        "Validated Core Java, OOP, Collections, Exception Handling, and Java fundamentals.",
+      skills: ["Core Java", "OOP", "Collections"],
     },
     {
       id: "nptel-nlp",
@@ -485,12 +604,18 @@ export const PORTFOLIO = {
       issuer: "IIT Kharagpur",
       date: "Apr 2026",
       badge: "Elite",
+      skills: ["NLP", "ML Fundamentals"],
     },
     {
       id: "nptel-dbms",
       title: "NPTEL Database Management System",
       issuer: "IIT Kharagpur",
       date: "Mar 2026",
+      credentialId: "NPTEL26CS39S656000365",
+      score: "72% Consolidated",
+      detail:
+        "8-week course covering SQL, ER modeling, normalization, transactions, concurrency control, indexing, and optimization.",
+      skills: ["SQL", "DBMS", "Normalization"],
       badge: "Elite",
     },
     {
@@ -498,34 +623,57 @@ export const PORTFOLIO = {
       title: "IBM SkillsBuild Applied Artificial Intelligence",
       issuer: "IBM SkillsBuild",
       date: "Dec 2025",
+      skills: ["Applied AI"],
     },
     {
       id: "aicte-aiml",
       title: "AICTE/EduSkills AI-ML Virtual Internship",
       issuer: "AICTE / EduSkills",
       date: "Jun 2024",
+      skills: ["AI/ML"],
     },
     {
       id: "nptel-java",
       title: "NPTEL Programming in Java",
-      issuer: "NPTEL",
+      issuer: "NPTEL (Ministry of Education)",
       date: "Apr 2024",
+      credentialId: "NPTEL24CS43S955900394",
+      score: "Distinction",
+      detail:
+        "8-week intensive course covering OOP, exception handling, JDBC, and GUI design using Swing.",
+      skills: ["Java", "JDBC", "Swing"],
+      verifyUrl:
+        "https://drive.google.com/file/d/11uVxNe7VjVt5TlgWzm8RYglEM1AOg2ZC/view?usp=sharing",
     },
   ] as CertificationItem[],
 
   achievements: [
     {
+      id: "academic-excellence",
+      category: "Scholarship",
+      title: "Academic Excellence Scholarship",
+      organization: "SRM Institute of Science and Technology",
+      date: "Jan 2026",
+      detail:
+        "Awarded a ₹75,000 scholarship in recognition of maintaining a perfect 10.0 SGPA across two consecutive semesters.",
+    },
+    {
       id: "debugging-showdown",
+      category: "Competition",
       title: "First Runner Up, Debugging Showdown",
       organization: "SRM IST Delhi-NCR",
       date: "Feb 2025",
+      detail:
+        "Secured second place in a live competitive debugging event diagnosing logical, syntactical, and runtime errors under time pressure.",
     },
     {
-      id: "academic-excellence",
-      title: "Academic Excellence Scholarship",
-      organization: "SRM IST",
-      date: "Jan 2026",
-      detail: "Perfect 10.0 SGPA for two consecutive semesters",
+      id: "star-performer",
+      category: "Award",
+      title: "Star Performer Award",
+      organization: "Younity.in · Business Development Internship",
+      date: "Jun 2023",
+      detail:
+        "Recognized for exceeding outreach targets, driving engagement, and demonstrating team leadership.",
     },
   ] as AchievementItem[],
 } as const;

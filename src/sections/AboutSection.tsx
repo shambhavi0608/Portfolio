@@ -169,12 +169,12 @@ function AboutPortraitCard() {
               <p className="truncate font-display text-sm font-semibold leading-tight text-[#0c2144]">
                 {PORTFOLIO.profile.name}
               </p>
-              <p className="truncate font-mono-label text-[10px] tracking-[0.06em] text-[#2a4d82]">
+              <p className="truncate font-mono-label text-[10px] tracking-[0.06em] text-[#264b80]">
                 B.Tech CSE · SRM IST
               </p>
             </div>
             <span
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#22d3ee]/35 bg-[#22d3ee]/12 px-2.5 py-1 font-mono-label text-[9px] font-medium uppercase tracking-[0.1em] text-[#0e5a72]"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#22d3ee]/35 bg-[#22d3ee]/12 px-2.5 py-1 font-mono-label text-[9px] font-medium uppercase tracking-[0.1em] text-[#0e5a72] dark:border-[#22d3ee]/45 dark:bg-[#22d3ee]/15 dark:text-[#b8f4ff]"
               title="Available for opportunities"
             >
               <span className="h-2 w-2 rounded-full bg-[#22d3ee] shadow-[0_0_8px_#22d3ee]" />
@@ -226,7 +226,7 @@ export function AboutSection() {
                 {PORTFOLIO.about.bio}
               </p>
               <div className="mt-5 flex flex-wrap gap-2">
-                {["Java & OOP", "Full-Stack Web", "SQL & Analytics", "Computer Vision ML", "Open Source"].map(
+                {["Java & OOP", "Full-Stack Web", "SQL & Analytics", "Spring Boot", "AI & NLP", "Open Source"].map(
                   (pill) => (
                     <span
                       key={pill}
@@ -240,6 +240,73 @@ export function AboutSection() {
             </motion.div>
           </div>
         </div>
+
+        {/* Verified Education & Spoken Languages strip (matches resume.pdf) */}
+        <motion.div
+          initial={{ opacity: 0, y: 22 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.18 }}
+          transition={{ duration: 0.6 }}
+          className="crystal-card mb-12 rounded-3xl p-6 sm:p-8"
+        >
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
+            <div className="flex-1">
+              <p className="font-mono-label text-[10px] uppercase tracking-[0.18em] text-[#264b80]">
+                Education
+              </p>
+              <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+                {PORTFOLIO.about.education.map((edu) => (
+                  <div
+                    key={edu.id}
+                    className="rounded-2xl border border-white/75 bg-white/50 p-4 backdrop-blur-md"
+                  >
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="font-mono-label text-[10px] uppercase tracking-[0.1em] text-[#2c5286]">
+                        {edu.duration}
+                      </span>
+                      <span className="font-mono-label text-[11px] font-semibold text-[#0c2144]">
+                        {edu.score}
+                      </span>
+                    </div>
+                    <h3 className="mt-2 font-display text-sm sm:text-[15px] font-semibold leading-snug text-[#0b1f3f]">
+                      {edu.degree}
+                    </h3>
+                    <p className="mt-1 text-xs text-[#264b80]">
+                      {edu.institution}
+                      {edu.location ? ` · ${edu.location}` : ""}
+                    </p>
+                    {edu.details && (
+                      <p className="mt-1.5 text-[11px] leading-relaxed text-[#2c5286]">
+                        {edu.details}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="lg:w-64 lg:border-l lg:border-[#0e2042]/12 lg:pl-6">
+              <p className="font-mono-label text-[10px] uppercase tracking-[0.18em] text-[#264b80]">
+                Languages
+              </p>
+              <ul className="mt-4 space-y-2.5">
+                {PORTFOLIO.about.spokenLanguages.map((lang) => (
+                  <li
+                    key={lang.name}
+                    className="flex items-baseline justify-between gap-3 rounded-xl border border-white/70 bg-white/45 px-3.5 py-2"
+                  >
+                    <span className="font-display text-sm font-medium text-[#0b1f3f]">
+                      {lang.name}
+                    </span>
+                    <span className="font-mono-label text-[10px] text-[#2c5286]">
+                      {lang.proficiency}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </motion.div>
 
         {/* Editorial frosted-glass achievement cards with topic-specific 3D illustrations */}
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
