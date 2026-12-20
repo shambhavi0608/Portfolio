@@ -76,6 +76,7 @@ function SkillCategoryCard({
         }}
         aria-expanded={showBack}
         aria-label={`${card.title} — ${card.totalCount} skills. Click or press Enter to flip and view skills.`}
+        data-cursor="card"
         className="flip-inner block h-full w-full cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-[#22d3ee] rounded-[30px]"
       >
         {/* FRONT: Frosted glass card with topic-specific 3D illustration */}
