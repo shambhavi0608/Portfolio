@@ -20,6 +20,14 @@ export default function HomePage() {
     <ThemeProvider>
       <MotionConfig reducedMotion="user">
         <SmoothScroll>
+          {/* Accessible skip-to-content link for keyboard navigation */}
+          <a
+            href="#about"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-full focus:bg-[#263650] focus:px-5 focus:py-2.5 focus:text-xs focus:font-semibold focus:text-[#FFF8FA] focus:shadow-lg"
+          >
+            Skip to main content
+          </a>
+
           {/* Subtle film grain overlay */}
           <div aria-hidden="true" className="grain-overlay" />
 

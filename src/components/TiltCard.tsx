@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useDeviceCapabilities } from "@/hooks/useDeviceCapabilities";
 
 interface TiltCardProps {
@@ -11,19 +11,29 @@ interface TiltCardProps {
   onClick?: () => void;
 }
 
+/**
+ * Zero-re-render 3D tilt card — mutates DOM transforms & glare directly via refs
+ * inside requestAnimationFrame instead of calling React useState on mousemove.
+ */
 export function TiltCard({
   children,
   className = "",
-  accentColor = "#7c5cff",
+  accentColor = "#C98BAF",
   maxTilt = 8,
   onClick,
 }: TiltCardProps) {
   const { isTouch, prefersReducedMotion } = useDeviceCapabilities();
   const cardRef = useRef<HTMLDivElement | null>(null);
-  const [style, setStyle] = useState<React.CSSProperties>({});
-  const [glare, setGlare] = useState({ x: 50, y: 50, opacity: 0 });
+  const glareRef = useRef<HTMLDivElement | null>(null);
+  const rafRef = useRef<number>(0);
 
   const disabled = isTouch || prefersReducedMotion;
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (disabled || !cardRef.current) return;
@@ -31,28 +41,30 @@ export function TiltCard({
     const px = (e.clientX - rect.left) / rect.width;
     const py = (e.clientY - rect.top) / rect.height;
 
-    const rotateY = (px - 0.5) * maxTilt * 2;
-    const rotateX = (0.5 - py) * maxTilt * 2;
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(() => {
+      if (!cardRef.current) return;
+      const rotateY = (px - 0.5) * maxTilt * 2;
+      const rotateX = (0.5 - py) * maxTilt * 2;
+      cardRef.current.style.transition = "transform 110ms ease-out";
+      cardRef.current.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.016, 1.016, 1.016)`;
 
-    setStyle({
-      transform: `perspective(1000px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.018, 1.018, 1.018)`,
-      transition: "transform 110ms ease-out",
-    });
-
-    setGlare({
-      x: px * 100,
-      y: py * 100,
-      opacity: 1,
+      if (glareRef.current) {
+        glareRef.current.style.opacity = "1";
+        glareRef.current.style.background = `radial-gradient(380px circle at ${(px * 100).toFixed(1)}% ${(py * 100).toFixed(1)}%, ${accentColor}26, rgba(255,255,255,0.06) 35%, transparent 70%)`;
+      }
     });
   };
 
   const handleMouseLeave = () => {
-    if (disabled) return;
-    setStyle({
-      transform: "perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)",
-      transition: "transform 420ms cubic-bezier(0.22, 1, 0.36, 1)",
-    });
-    setGlare((prev) => ({ ...prev, opacity: 0 }));
+    if (disabled || !cardRef.current) return;
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    cardRef.current.style.transition = "transform 420ms cubic-bezier(0.22, 1, 0.36, 1)";
+    cardRef.current.style.transform =
+      "perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)";
+    if (glareRef.current) {
+      glareRef.current.style.opacity = "0";
+    }
   };
 
   return (
@@ -61,21 +73,14 @@ export function TiltCard({
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       onClick={onClick}
-      style={{
-        ...style,
-        transformStyle: "preserve-3d",
-      }}
+      style={{ transformStyle: "preserve-3d" }}
       className={`relative overflow-hidden ${className}`}
     >
-      {/* Dynamic glare sheen */}
       {!disabled && (
         <div
+          ref={glareRef}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-10 transition-opacity duration-300"
-          style={{
-            opacity: glare.opacity,
-            background: `radial-gradient(380px circle at ${glare.x}% ${glare.y}%, ${accentColor}26, rgba(255,255,255,0.06) 35%, transparent 70%)`,
-          }}
+          className="pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-300"
         />
       )}
       <div className="relative z-20 h-full">{children}</div>

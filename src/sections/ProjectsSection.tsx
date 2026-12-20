@@ -64,19 +64,19 @@ export function ProjectsSection() {
             const overlapClass =
               applyTilt && !isHeroCard
                 ? idx % 3 === 1
-                  ? "lg:-ml-2 lg:mt-4"
+                  ? "xl:-ml-1.5 xl:mt-3"
                   : idx % 3 === 2
-                  ? "lg:-ml-2 lg:-mt-2"
-                  : "lg:mt-2"
+                  ? "xl:-ml-1.5 xl:-mt-1.5"
+                  : "xl:mt-1.5"
                 : "";
 
             return (
               <motion.div
                 key={project.id}
-                initial={{ opacity: 0, y: 34 }}
+                initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.12 }}
-                transition={{ duration: 0.6, delay: idx * 0.05 }}
+                viewport={{ once: true, amount: 0.05 }}
+                transition={{ duration: 0.52, delay: idx * 0.04 }}
                 style={
                   applyTilt
                     ? {
@@ -207,9 +207,16 @@ export function ProjectsSection() {
                         </span>
                       )}
 
-                      <span className="font-mono-label text-[11px] uppercase tracking-[0.08em] text-[#d5daeb] transition-colors group-hover:text-[#C98BAF]">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedProject(project);
+                        }}
+                        className="font-mono-label text-[11px] uppercase tracking-[0.08em] text-[#d5daeb] transition-colors hover:text-[#C98BAF] group-hover:text-[#C98BAF]"
+                      >
                         Inspect →
-                      </span>
+                      </button>
                     </div>
                   </article>
                 </TiltCard>

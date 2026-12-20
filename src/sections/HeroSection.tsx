@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { motion } from "framer-motion";
@@ -49,14 +50,28 @@ const fadeUp = {
 };
 
 export function HeroSection() {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const [inView, setInView] = useState(true);
   const { mounted, isMobile, isLowPower, prefersReducedMotion, hasWebGL } =
     useDeviceCapabilities();
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.05 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const shouldRender3D = mounted && hasWebGL && !isLowPower;
 
   return (
     <section
       id="hero"
+      ref={sectionRef}
       className="hero-bg relative flex min-h-screen items-center overflow-hidden pt-24 pb-20 transition-colors duration-500"
     >
       {/* Reference A: soft volumetric vertical beam from top centre */}
@@ -77,6 +92,7 @@ export function HeroSection() {
               isMobile={isMobile}
               isLowPower={isLowPower}
               prefersReducedMotion={prefersReducedMotion}
+              inView={inView}
             />
           </CanvasErrorBoundary>
         ) : (
@@ -102,7 +118,7 @@ export function HeroSection() {
           variants={stagger}
           initial="hidden"
           animate="show"
-          className="max-w-2xl"
+          className="max-w-xl xl:max-w-2xl"
         >
           {/* Mono identity eyebrow with crisp portrait avatar */}
           <motion.div variants={fadeUp} className="mb-6 flex flex-wrap items-center gap-3">

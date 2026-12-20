@@ -21,33 +21,73 @@ export function ContactSection() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
+  const [honeypot, setHoneypot] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
   const [status, setStatus] = useState<"idle" | "sent" | "submitting" | "error">("idle");
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    setErrorMsg("");
+
+    // Honeypot check (bots fill hidden fields)
+    if (honeypot.trim()) return;
+
+    const cleanName = name.trim();
+    const cleanEmail = email.trim();
+    const cleanMessage = message.trim();
+
+    if (cleanName.length < 2) {
+      setErrorMsg("Please enter your name (at least 2 characters).");
+      setStatus("error");
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setErrorMsg("Please enter a valid email address.");
+      setStatus("error");
+      return;
+    }
+
+    if (cleanMessage.length < 10) {
+      setErrorMsg("Please enter a message (at least 10 characters).");
+      setStatus("error");
+      return;
+    }
 
     if (PORTFOLIO.profile.formspreeEndpoint) {
       setStatus("submitting");
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 10000);
       try {
         const res = await fetch(PORTFOLIO.profile.formspreeEndpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({ name, email, message }),
+          body: JSON.stringify({
+            name: cleanName,
+            email: cleanEmail,
+            message: cleanMessage,
+          }),
+          signal: controller.signal,
         });
+        window.clearTimeout(timeout);
         if (!res.ok) throw new Error("Submission failed");
         setStatus("sent");
         setName("");
         setEmail("");
         setMessage("");
       } catch {
+        window.clearTimeout(timeout);
+        setErrorMsg(
+          `Message could not be sent right now. Please email ${PORTFOLIO.profile.email} directly.`
+        );
         setStatus("error");
       }
       return;
     }
 
-    const subject = encodeURIComponent(`Portfolio Inquiry from ${name || "Visitor"}`);
+    const subject = encodeURIComponent(`Portfolio Inquiry from ${cleanName}`);
     const body = encodeURIComponent(
-      `Name: ${name}\nEmail: ${email}\n\n${message}`
+      `Name: ${cleanName}\nEmail: ${cleanEmail}\n\n${cleanMessage}`
     );
     window.location.href = `mailto:${PORTFOLIO.profile.email}?subject=${subject}&body=${body}`;
     setStatus("sent");
@@ -205,7 +245,18 @@ export function ContactSection() {
             transition={{ duration: 0.6, delay: 0.08 }}
             className="dark-glass rounded-[30px] p-7 sm:p-8 lg:col-span-7"
           >
-            <form onSubmit={handleSubmit} className="space-y-5">
+            <form onSubmit={handleSubmit} noValidate className="space-y-5">
+              {/* Hidden honeypot field for spam protection */}
+              <input
+                type="text"
+                name="_gotcha"
+                tabIndex={-1}
+                autoComplete="off"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+                className="sr-only"
+                aria-hidden="true"
+              />
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div>
                   <label
@@ -218,6 +269,8 @@ export function ContactSection() {
                     id="contact-name"
                     type="text"
                     required
+                    maxLength={80}
+                    autoComplete="name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Your name"
@@ -235,6 +288,8 @@ export function ContactSection() {
                     id="contact-email"
                     type="email"
                     required
+                    maxLength={120}
+                    autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
@@ -254,6 +309,7 @@ export function ContactSection() {
                   id="contact-message"
                   rows={5}
                   required
+                  maxLength={2000}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Write your message..."
@@ -288,8 +344,12 @@ export function ContactSection() {
               )}
 
               {status === "error" && (
-                <p className="rounded-2xl border border-[#C98BAF]/35 bg-[#C98BAF]/10 px-4 py-2.5 text-xs font-medium text-[#ffd1ef]">
-                  Something went wrong. Please email {PORTFOLIO.profile.email} directly.
+                <p
+                  role="alert"
+                  className="rounded-2xl border border-[#C98BAF]/40 bg-[#C98BAF]/12 px-4 py-2.5 text-xs font-medium text-[#ffd1ef]"
+                >
+                  {errorMsg ||
+                    `Something went wrong. Please email ${PORTFOLIO.profile.email} directly.`}
                 </p>
               )}
             </form>

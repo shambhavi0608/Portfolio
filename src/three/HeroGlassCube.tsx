@@ -15,6 +15,7 @@ interface HeroGlassCubeProps {
   isMobile: boolean;
   isLowPower: boolean;
   prefersReducedMotion: boolean;
+  inView: boolean;
 }
 
 function seededRandom(seed: number) {
@@ -274,6 +275,7 @@ export default function HeroGlassCube({
   isMobile,
   isLowPower,
   prefersReducedMotion,
+  inView,
 }: HeroGlassCubeProps) {
   const scrollRef = useRef(0);
   const mouseRef = useRef({ x: 0, y: 0 });
@@ -305,13 +307,20 @@ export default function HeroGlassCube({
 
   return (
     <Canvas
+      frameloop={inView ? "always" : "demand"}
       dpr={[1, maxDpr]}
       camera={{ position: [0, 0, isMobile ? 7.6 : 6.9], fov: 40 }}
       gl={{
         antialias: !isLowPower,
         alpha: true,
         powerPreference: "high-performance",
-        preserveDrawingBuffer: true,
+      }}
+      onCreated={({ gl }) => {
+        gl.domElement.addEventListener(
+          "webglcontextlost",
+          (e) => e.preventDefault(),
+          false
+        );
       }}
       className="h-full w-full"
       aria-label="Interactive iridescent 3D glass cube"

@@ -106,9 +106,8 @@ export const PORTFOLIO = {
     linkedinTodo: "",
     resumePath: "/resume.pdf",
     formspreeEndpoint: "",
-    formspreeTodo:
-      "TODO: add Formspree endpoint URL (e.g., https://formspree.io/f/your-id)",
-    siteUrl: "https://TODO-add-deployed-domain.vercel.app",
+    formspreeTodo: "",
+    siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "",
   },
 
   nav: [
@@ -205,7 +204,7 @@ export const PORTFOLIO = {
             "SQL",
             "Power BI",
             "MS Excel",
-            "analytics dashboards",
+            "Analytics Dashboards",
           ],
         },
       ],
@@ -459,6 +458,15 @@ export const PORTFOLIO = {
 
   experience: [
     {
+      id: "iste",
+      role: "Core Member",
+      organization: "ISTE SRM NCR",
+      period: "Sep 2024 - Present",
+      description:
+        "Led Java workshops and mentored 50+ students on OOP and GUI.",
+      accentColor: "#C98BAF",
+    },
+    {
       id: "zeefinds",
       role: "Shopify Developer Intern",
       organization: "ZeeFinds",
@@ -466,7 +474,7 @@ export const PORTFOLIO = {
       period: "Jun - Aug 2025",
       description:
         "Built and customized Shopify storefronts with Liquid, HTML, CSS, JS; responsive themes increased user engagement by 30%.",
-      accentColor: "#C98BAF",
+      accentColor: "#B9A4E8",
     },
     {
       id: "gssoc",
@@ -475,16 +483,7 @@ export const PORTFOLIO = {
       period: "May - Sep 2025",
       description:
         "Resolved issues, merged pull requests, and promoted open-source on campus.",
-      accentColor: "#B9A4E8",
-    },
-    {
-      id: "iste",
-      role: "Core Member",
-      organization: "ISTE SRM NCR",
-      period: "Sep 2024 - Present",
-      description:
-        "Led Java workshops and mentored 50+ students on OOP and GUI.",
-      accentColor: "#C98BAF",
+      accentColor: "#78B7E8",
     },
     {
       id: "internship-studio",

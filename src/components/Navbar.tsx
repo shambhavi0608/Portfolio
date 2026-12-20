@@ -87,8 +87,8 @@ export function Navbar() {
             </span>
           </a>
 
-          {/* Links center */}
-          <ul className="hidden md:flex items-center gap-1">
+          {/* Links center (lg+ only so 768px tablets never clip Resume!) */}
+          <ul className="hidden lg:flex items-center gap-1">
             {PORTFOLIO.nav.map((item) => {
               const id = item.href.slice(1);
               const isActive = activeId === id;
@@ -147,7 +147,7 @@ export function Navbar() {
             <a
               href={PORTFOLIO.profile.resumePath}
               download
-              className={`hidden md:inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-all duration-200 ${
+              className={`hidden lg:inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-all duration-200 ${
                 isLightSurface
                   ? "bg-[#263650] text-[#FFF8FA] hover:bg-[#3a4f74]"
                   : "bg-gradient-to-r from-[#B9A4E8] to-[#C98BAF] text-white shadow-[0_8px_22px_-8px_rgba(201,139,175,0.55)] hover:opacity-95"
@@ -160,7 +160,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => setMenuOpen((prev) => !prev)}
-              className={`inline-flex md:hidden h-9 w-9 items-center justify-center rounded-full border ${
+              className={`inline-flex lg:hidden h-9 w-9 items-center justify-center rounded-full border ${
                 isLightSurface
                   ? "border-[#0e2042]/15 bg-white/70 text-[#0e2042]"
                   : "border-white/15 bg-white/[0.06] text-white"
@@ -181,7 +181,7 @@ export function Navbar() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -8, scale: 0.98 }}
               transition={{ duration: 0.2 }}
-              className={`mt-2 rounded-3xl p-3 md:hidden backdrop-blur-xl border ${
+              className={`mt-2 rounded-3xl p-3 lg:hidden backdrop-blur-xl border ${
                 isLightSurface
                   ? "border-white/80 bg-white/88 text-[#0e2042]"
                   : "border-white/12 bg-[#0b0a1a]/92 text-white"

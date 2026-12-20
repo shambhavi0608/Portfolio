@@ -52,14 +52,14 @@ export function useDeviceCapabilities(): DeviceCapabilities {
     const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     const touchQuery = window.matchMedia("(pointer: coarse)");
     const hasWebGL = detectWebGLOnce();
+    const cores = navigator.hardwareConcurrency ?? 4;
+    const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 4;
+    const isLowPower = cores <= 2 || memory <= 2;
 
     const update = () => {
       const width = window.innerWidth;
       const isMobile = width < 768;
       const isDesktop = width >= 1024;
-      const cores = navigator.hardwareConcurrency ?? 4;
-      const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 4;
-      const isLowPower = cores <= 2 || memory <= 2;
 
       setCaps({
         mounted: true,

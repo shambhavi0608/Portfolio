@@ -21,8 +21,10 @@ export class CanvasErrorBoundary extends React.Component<Props, State> {
     return { hasError: true };
   }
 
-  componentDidCatch() {
-    // Graceful fallback rendered automatically
+  componentDidCatch(error: Error) {
+    if (process.env.NODE_ENV === "development") {
+      console.error("[CanvasErrorBoundary]", error);
+    }
   }
 
   render() {

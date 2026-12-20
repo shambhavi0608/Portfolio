@@ -44,7 +44,6 @@ html[data-theme="light"] {
 html {
   background-color: var(--surface-bg);
   color: var(--text-primary);
-  scroll-behavior: smooth;
 }
 
 body {
